@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Curso de Formación Docente | Laboratorio de Proyectos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css" />
+  <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand" id="brand-home" style="cursor:pointer;" title="Ir a la página de bienvenida">
+        <div class="brand-badge">Formación Docente</div>
+        <div>
+          <h1>Laboratorio de Proyectos</h1>
+          <span class="subtitle">Transversalidad e Impacto Comunitario</span>
+        </div>
+      </div>
+
+      <nav class="stepper" aria-label="Progreso del curso">
+        <button type="button" class="step-btn active" data-target="welcome" id="nav-welcome">
+          <span class="step-num">&#9733;</span>
+          <span class="step-label">Inicio<small>Bienvenida</small></span>
+        </button>
+        <button type="button" class="step-btn" data-target="mod0" id="nav-mod0">
+          <span class="step-num">0</span>
+          <span class="step-label">Encuadre<small>10 min</small></span>
+        </button>
+        <button type="button" class="step-btn" data-target="mod1" id="nav-mod1">
+          <span class="step-num">1</span>
+          <span class="step-label">Territorio 3D<small>25 min</small></span>
+        </button>
+        <button type="button" class="step-btn" data-target="mod2" id="nav-mod2">
+          <span class="step-num">2</span>
+          <span class="step-label">Simulador<small>30 min</small></span>
+        </button>
+        <button type="button" class="step-btn" data-target="mod3" id="nav-mod3">
+          <span class="step-num">3</span>
+          <span class="step-label">Matriz<small>40 min</small></span>
+        </button>
+        <button type="button" class="step-btn" data-target="mod4" id="nav-mod4">
+          <span class="step-num">4</span>
+          <span class="step-label">Auditoría<small>15 min</small></span>
+        </button>
+        <button type="button" class="step-btn" data-target="mod5" id="nav-mod5">
+          <span class="step-num">5</span>
+          <span class="step-label">Cierre<small>Recursos</small></span>
+        </button>
+      </nav>
+
+      <div class="topbar-actions">
+        <div class="progress-pill" title="Avance global del curso">
+          <span id="global-progress-text">0%</span>
+          <div class="progress-track"><div class="progress-fill" id="global-progress-bar"></div></div>
+        </div>
+        <button type="button" class="btn-ghost btn-sm" id="btn-sync-cloud" title="Sincronizar avances con Google Sheets">Sincronizar</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ==================== PÁGINA DE BIENVENIDA ==================== -->
+    <section class="module active" id="welcome">
+      <div class="welcome-card">
+        <div class="welcome-grid">
+          <div class="welcome-copy">
+            <span class="badge-guinda">Componente Asincrónico en Línea · 2 Horas</span>
+            <h2 class="welcome-title">Bienvenido/a al Laboratorio de Proyectos y Transversalidad</h2>
+            <p class="welcome-lead">
+              Un espacio práctico diseñado para docentes de educación superior en <strong>Acatlán de Osorio, Puebla</strong>, orientado a transformar las asignaturas en proyectos interdisciplinarios con impacto medible en la Mixteca Poblana.
+            </p>
+            <ul class="welcome-highlights">
+              <li><strong>Enfoque Humanista (TecNM 2024):</strong> Ciencia, ingeniería y gestión al servicio de la justicia social y la economía local.</li>
+              <li><strong>Aprendizaje Activo:</strong> Exploración territorial en 3D tipo juego, simulador de equilibrio comunitario y diseño guiado de matriz.</li>
+              <li><strong>Productos Tangibles:</strong> Al concluir obtendrás tu Matriz con Guía de Aplicación en Aula, plantillas editables en Word y tu Reconocimiento de Participación.</li>
+            </ul>
+            <div class="welcome-actions">
+              <button type="button" class="btn-primary btn-lg" id="btn-start-course">Comenzar el Curso &rarr;</button>
+            </div>
+          </div>
+
+          <div class="welcome-art">
+            <!-- Ilustración editorial vectorial libre de derechos: comunidad, universidad y naturaleza de la Mixteca -->
+            <svg viewBox="0 0 500 390" class="responsive-svg" role="img" aria-label="Ilustración de colaboración entre estudiantes, docentes y comunidad en la Mixteca">
+              <defs>
+                <linearGradient id="bgSunset" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#DBEAFE"/>
+                  <stop offset="55%" stop-color="#FEF3C7"/>
+                  <stop offset="100%" stop-color="#FDE68A"/>
+                </linearGradient>
+                <linearGradient id="mountainBack" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#3B82F6"/>
+                  <stop offset="100%" stop-color="#1E3A8A"/>
+                </linearGradient>
+                <linearGradient id="mountainFront" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#16A34A"/>
+                  <stop offset="100%" stop-color="#14532D"/>
+                </linearGradient>
+              </defs>
+
+              <rect x="0" y="0" width="500" height="390" rx="20" fill="url(#bgSunset)"/>
+              <!-- Sol cálido -->
+              <circle cx="390" cy="82" r="44" fill="#FBBF24" opacity="0.45"/>
+              <circle cx="390" cy="82" r="30" fill="#F59E0B"/>
+
+              <!-- Nubes suaves -->
+              <g fill="#FFFFFF" opacity="0.85">
+                <circle cx="95" cy="70" r="18"/><circle cx="115" cy="65" r="22"/><circle cx="138" cy="72" r="16"/>
+                <circle cx="255" cy="54" r="14"/><circle cx="272" cy="50" r="17"/><circle cx="290" cy="56" r="13"/>
+              </g>
+
+              <!-- Cerros de la Mixteca -->
+              <path d="M0 245 Q130 135 270 230 T500 195 L500 390 L0 390 Z" fill="url(#mountainBack)" opacity="0.85"/>
+              <path d="M0 275 Q175 195 340 265 T500 245 L500 390 L0 390 Z" fill="#D97706" opacity="0.82"/>
+              <path d="M0 305 Q230 260 500 300 L500 390 L0 390 Z" fill="url(#mountainFront)"/>
+
+              <!-- Talleres y casas comunitarias -->
+              <g transform="translate(68, 228)">
+                <rect x="0" y="22" width="64" height="44" rx="4" fill="#FFFBEB" stroke="#92400E" stroke-width="2"/>
+                <polygon points="-6,22 32,-4 70,22" fill="#802434"/>
+                <rect x="24" y="40" width="16" height="26" fill="#78350F"/>
+                <rect x="8" y="32" width="11" height="11" fill="#38BDF8"/>
+              </g>
+
+              <!-- Paneles solares y cultivo -->
+              <g transform="translate(345, 232)">
+                <rect x="12" y="34" width="6" height="24" fill="#334155"/>
+                <polygon points="0,34 26,16 54,22 28,40" fill="#1D4ED8" stroke="#93C5FD" stroke-width="1.5"/>
+              </g>
+
+              <!-- Cactáceas / Pitayas estilizadas -->
+              <g fill="#15803D">
+                <rect x="172" y="254" width="10" height="36" rx="5"/>
+                <path d="M172 272 Q160 272 160 260" stroke="#15803D" stroke-width="6" fill="none" stroke-linecap="round"/>
+                <path d="M182 266 Q194 266 194 255" stroke="#15803D" stroke-width="6" fill="none" stroke-linecap="round"/>
+                <circle cx="177" cy="252" r="4" fill="#E11D48"/>
+              </g>
+
+              <!-- Personas colaborando (Docente, Estudiante y Productora) -->
+              <!-- Persona 1 -->
+              <circle cx="222" cy="264" r="13" fill="#FDBA74"/>
+              <path d="M204 316 Q204 282 222 282 Q240 282 240 316 Z" fill="#1B396A"/>
+              <!-- Persona 2 -->
+              <circle cx="262" cy="260" r="13" fill="#F59E0B"/>
+              <path d="M244 316 Q244 278 262 278 Q280 278 280 316 Z" fill="#802434"/>
+              <!-- Persona 3 -->
+              <circle cx="302" cy="265" r="13" fill="#FDBA74"/>
+              <path d="M284 316 Q284 283 302 283 Q320 283 320 316 Z" fill="#047857"/>
+
+              <!-- Cinta inferior -->
+              <rect x="55" y="332" width="390" height="36" rx="18" fill="#FFFFFF" opacity="0.95"/>
+              <text x="250" y="355" text-anchor="middle" font-family="Montserrat, sans-serif" font-weight="700" font-size="12" fill="#1B396A">
+                Ciencia + Comunidad + Arraigo en la Mixteca Poblana
+              </text>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== MÓDULO 0: ENCUADRE ==================== -->
+    <section class="module" id="mod0">
+      <div class="hero-card">
+        <div class="hero-tag">Módulo 0 · Encuadre y Registro (10 minutos)</div>
+        <h2>Transformar nuestras asignaturas en motores de arraigo territorial en Acatlán de Osorio</h2>
+        <p class="lead">
+          En la educación superior tecnológica formamos profesionales con alto rigor técnico. Nuestro mayor desafío ocurre tras el egreso: evitar que el talento joven tenga que emigrar por falta de proyectos productivos y sociales articulados en la región.
+        </p>
+        <p>
+          En este laboratorio interactivo articularás el enfoque de <strong>Humanismo para la Justicia Social (TecNM 2024)</strong> y la escuela abierta a la comunidad para diseñar una <strong>Matriz de Transversalidad</strong> aplicable, medible y orientada al bienestar de la Mixteca Poblana.
+        </p>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>1. Registro del Docente Participante</h3>
+          <p class="muted small-text mb-12">Tus datos y avances de cada módulo se guardan en tu navegador y se envían automáticamente a la hoja de registro cada vez que guardas una actividad.</p>
+          <div id="form-docente" class="form-stack">
+            <label>
+              <span>Nombre completo del docente (como aparecerá en tu reconocimiento) *</span>
+              <input type="text" id="doc-nombre" placeholder="Ej. Mtra. Laura Méndez Rosas" />
+            </label>
+            <label>
+              <span>Correo electrónico institucional o de contacto *</span>
+              <input type="email" id="doc-correo" placeholder="Ej. laura.mendez@itsao.edu.mx" />
+            </label>
+            <label>
+              <span>Carrera / Academia base *</span>
+              <select id="doc-carrera">
+                <option value="">Selecciona tu programa educativo...</option>
+                <option value="Ingeniería Industrial">Ingeniería Industrial</option>
+                <option value="Ingeniería Electrónica">Ingeniería Electrónica</option>
+                <option value="Ingeniería Informática">Ingeniería Informática</option>
+                <option value="Ingeniería Civil">Ingeniería Civil</option>
+                <option value="Ingeniería en Industrias Alimentarias">Ingeniería en Industrias Alimentarias</option>
+                <option value="Ingeniería en Gestión Empresarial">Ingeniería en Gestión Empresarial</option>
+                <option value="Contador Público">Contador Público</option>
+                <option value="Otra">Otra (especificar abajo)</option>
+              </select>
+            </label>
+            <label id="wrap-otra-carrera" class="hidden">
+              <span>Especifica el nombre de tu carrera o departamento *</span>
+              <input type="text" id="doc-otra-carrera" placeholder="Ej. Ciencias Básicas / Ingeniería Mecatrónica" />
+            </label>
+            <label>
+              <span>Asignatura(s) que imparte este semestre *</span>
+              <input type="text" id="doc-asignatura" placeholder="Ej. Formulación y Evaluación de Proyectos" />
+            </label>
+            <div class="form-actions">
+              <button type="button" id="btn-save-profile" class="btn-primary w-100">Guardar perfil y comenzar Módulo 1 &rarr;</button>
+            </div>
+            <div id="profile-error-msg" class="small-text" style="color:#B91C1C; font-weight:600;"></div>
+            <div id="sync-status-msg" class="small-text muted"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>2. Temario y Estructura Didáctica (2 Horas)</h3>
+          <p class="small-text muted mb-12">Cada módulo integra presentación, objetivo, esquema visual, videos incrustados, lecturas con enlace directo y práctica aplicada:</p>
+          <ul class="timeline-list">
+            <li>
+              <strong>Módulo 1 · Territorio Vivo y Transversalidad (25 min)</strong>
+              <span>Analiza el enfoque socio-tecnológico, explora 5 nodos reales de Acatlán en el Mirador 3D y documenta oportunidades desde tu asignatura.</span>
+            </li>
+            <li>
+              <strong>Módulo 2 · Simulador de Equilibrio y Arraigo (30 min)</strong>
+              <span>Resuelve 3 escenarios de la Mixteca calibrando transversalidad, apropiación tecnológica, codiseño e indicadores sin caer en sobrecarga burocrática.</span>
+            </li>
+            <li>
+              <strong>Módulo 3 · Arquitecto de Matriz Transversal (40 min)</strong>
+              <span>Construye tu propuesta interdisciplinaria paso a paso, monitorea tu porcentaje de cumplimiento y descarga el PDF con guía de aplicación.</span>
+            </li>
+            <li>
+              <strong>Módulo 4 · Auditoría Formativa de Viabilidad (15 min)</strong>
+              <span>Evalúa 6 casos críticos de implementación en aula y comunidad con retroalimentación especializada.</span>
+            </li>
+            <li>
+              <strong>Módulo 5 · Plantillas para Word y Reconocimiento (Cierre)</strong>
+              <span>Descarga plantillas listas para Word para tus estudiantes y genera tu Reconocimiento de Participación en formato horizontal.</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="module-footer">
+        <button type="button" class="btn-ghost" data-goto="welcome">&larr; Volver a Bienvenida</button>
+      </div>
+    </section>
+
+    <!-- ==================== MÓDULO 1: TERRITORIO 3D ==================== -->
+    <section class="module" id="mod1">
+      <div class="module-header">
+        <div>
+          <span class="badge-guinda">Módulo 1 · Duración estimada: 25 minutos</span>
+          <h2>Territorio Vivo: El Reto del Arraigo en la Mixteca Poblana</h2>
+        </div>
+        <div class="status-chip" id="m1-counter">Nodos documentados: 0 / 3 requeridos</div>
+      </div>
+
+      <div class="grid-2 mb-20">
+        <div class="card">
+          <span class="sub-tag">Presentación</span>
+          <h3>Del aula fragmentada al compromiso territorial</h3>
+          <p class="small-text">
+            Históricamente, la formación en ingeniería y ciencias económico-administrativas ha operado mediante asignaturas aisladas que culminan en prototipos teóricos o estudios de caso descontextualizados. En regiones como la <strong>Mixteca Poblana</strong>, donde persisten brechas en cadenas de valor agroalimentarias, estrés hídrico y migración juvenil, el Modelo Educativo del TecNM 2024 convoca a situar el conocimiento científico al servicio de la <strong>justicia social y el desarrollo endógeno</strong>.
+          </p>
+        </div>
+        <div class="card">
+          <span class="sub-tag">Objetivo de Aprendizaje</span>
+          <h3>¿Qué lograrás en este módulo?</h3>
+          <p class="small-text">
+            Identificar problemáticas socio-productivas reales de Acatlán de Osorio y su microrregión mediante la exploración interactiva de un entorno territorial 3D, articulando las competencias específicas de tu asignatura con otras carreras para proponer intervenciones viables.
+          </p>
+        </div>
+      </div>
+
+      <div class="card mb-20">
+        <span class="sub-tag">Material Multimedia · Esquema Conceptual</span>
+        <h3 class="mb-12">Transición hacia la Transversalidad Socio-Tecnológica</h3>
+        <div class="svg-wrapper">
+          <svg viewBox="0 0 920 230" class="responsive-svg" role="img" aria-label="Esquema comparativo entre asignatura aislada y transversalidad situada">
+            <rect x="10" y="15" width="380" height="200" rx="12" fill="#FEF2F4" stroke="#802434" stroke-width="2"/>
+            <text x="200" y="45" text-anchor="middle" font-family="Montserrat, sans-serif" font-weight="700" font-size="14" fill="#802434">ENFOQUE TRADICIONAL (FRAGMENTADO)</text>
+            <rect x="35" y="65" width="150" height="42" rx="6" fill="#fff" stroke="#CBD5E1"/>
+            <text x="110" y="90" text-anchor="middle" font-size="12" fill="#334155">Asignatura Aislada</text>
+            <rect x="215" y="65" width="150" height="42" rx="6" fill="#fff" stroke="#CBD5E1"/>
+            <text x="290" y="90" text-anchor="middle" font-size="12" fill="#334155">Caso Hipotético</text>
+            <rect x="75" y="135" width="250" height="52" rx="6" fill="#fff" stroke="#CBD5E1"/>
+            <text x="200" y="158" text-anchor="middle" font-size="12" font-weight="600" fill="#64748B">Resultado: Reporte o maqueta</text>
+            <text x="200" y="176" text-anchor="middle" font-size="11" fill="#64748B">Sin transferencia ni arraigo local</text>
+
+            <path d="M405 115 L505 115" stroke="#1B396A" stroke-width="4" marker-end="url(#arrow)"/>
+            <text x="455" y="102" text-anchor="middle" font-size="11" font-weight="700" fill="#1B396A">TRANSICIÓN</text>
+            <defs>
+              <marker id="arrow" markerWidth="10" markerHeight="10" refX="7" refY="3" orient="auto">
+                <path d="M0,0 L0,6 L9,3 z" fill="#1B396A" />
+              </marker>
+            </defs>
+
+            <rect x="520" y="15" width="390" height="200" rx="12" fill="#EFF6FF" stroke="#1B396A" stroke-width="2"/>
+            <text x="715" y="45" text-anchor="middle" font-family="Montserrat, sans-serif" font-weight="700" font-size="14" fill="#1B396A">TRANSVERSALIDAD SITUADA (TECNM 2024)</text>
+            <rect x="540" y="65" width="110" height="44" rx="6" fill="#1B396A"/>
+            <text x="595" y="91" text-anchor="middle" font-size="11" font-weight="600" fill="#fff">Ingenierías</text>
+            <rect x="660" y="65" width="110" height="44" rx="6" fill="#802434"/>
+            <text x="715" y="91" text-anchor="middle" font-size="11" font-weight="600" fill="#fff">Gestión/Conta</text>
+            <rect x="780" y="65" width="110" height="44" rx="6" fill="#15803D"/>
+            <text x="835" y="91" text-anchor="middle" font-size="11" font-weight="600" fill="#fff">Comunidad</text>
+            <rect x="560" y="135" width="310" height="52" rx="6" fill="#fff" stroke="#1B396A"/>
+            <text x="715" y="158" text-anchor="middle" font-size="12" font-weight="700" fill="#1B396A">Impacto Medible + Residencias + Autoempleo</text>
+            <text x="715" y="176" text-anchor="middle" font-size="11" fill="#334155">Retención de talento joven en Acatlán de Osorio</text>
+          </svg>
+        </div>
+      </div>
+
+      <div class="grid-2 mb-20">
+        <div class="card">
+          <span class="sub-tag">Videos Incrustados</span>
+          <h3>Aprendizaje Basado en Proyectos y Compromiso Social</h3>
+          <div class="video-stack">
+            <div>
+              <strong class="small-text">1. Transversalidad curricular y ABP para los ODS</strong>
+              <div class="video-embed mt-8">
+                <iframe src="https://www.youtube.com/embed/6ioOZ33u4VY" title="Transversalidad curricular y ABP" allowfullscreen loading="lazy"></iframe>
+              </div>
+            </div>
+            <div>
+              <strong class="small-text">2. Metodología Aprendizaje-Servicio en la Universidad</strong>
+              <div class="video-embed mt-8">
+                <iframe src="https://www.youtube.com/embed/YfUJPT3AKK4" title="Aprendizaje-Servicio en la Universidad" allowfullscreen loading="lazy"></iframe>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <span class="sub-tag">Bibliografía Básica con Enlaces Directos</span>
+          <h3>Lecturas de Referencia</h3>
+          <ul class="biblio-list">
+            <li>
+              <strong>TecNM (2024).</strong> <em>Modelo Educativo del Tecnológico Nacional de México: Humanismo para la Justicia Social.</em> SEP, México.<br/>
+              <a href="https://www.tecnm.mx/archivos/slider/Modelo_Educativo_del_TecNM_digital_orig.pdf" target="_blank" rel="noopener" class="link-btn">Consultar documento oficial (PDF) &nearr;</a>
+            </li>
+            <li>
+              <strong>Tobón, S. (2017).</strong> <em>Proyectos formativos: metodología para el desarrollo y evaluación de las competencias.</em> CIFE.<br/>
+              <a href="https://www.researchgate.net/profile/Sergio_Tobon4/publication/289121915_Proyectos_formativos_Metodologia_para_el_desarrollo_y_evaluacion_de_las_competencias/links/5689265d08ae1e63f1f8c527/Proyectos-formativos-Metodologia-para-el-desarrollo-y-evaluacion-de-las-competencias.pdf" target="_blank" rel="noopener" class="link-btn">Descargar lectura (PDF) &nearr;</a>
+            </li>
+            <li>
+              <strong>CLAYSS / Tapia, M. R.</strong> <em>El compromiso social en el currículo de la Educación Superior: Aprendizaje-Servicio Solidario.</em><br/>
+              <a href="https://www.clayss.org/publicaciones-clayss/" target="_blank" rel="noopener" class="link-btn">Explorar publicaciones abiertas CLAYSS &nearr;</a>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card mb-16">
+        <span class="sub-tag">Actividad Práctica · Exploración Territorial</span>
+        <h3>Instrucciones del Mirador 3D Interactivo</h3>
+        <div class="instructions-grid">
+          <div><strong>Paso 1 · Explora:</strong> Haz clic directamente sobre cualquiera de las <strong>5 esferas doradas</strong> o estructuras del pueblo 3D (o usa los botones superiores de cada nodo).</div>
+          <div><strong>Paso 2 · Inspecciona:</strong> Al seleccionar una esfera dorada, se iluminará y desplegará en el panel derecho el diagnóstico técnico y socioeconómico de esa zona.</div>
+          <div><strong>Paso 3 · Documenta:</strong> Redacta un análisis fundamentado (mínimo 40 caracteres) en al menos <strong>3 nodos</strong> sobre cómo tu asignatura aportaría soluciones.</div>
+        </div>
+      </div>
+
+      <div class="vr-layout">
+        <div class="vr-stage card no-pad">
+          <div class="vr-toolbar">
+            <div class="flex-between">
+              <span><strong>Maqueta 3D Estilo Juego:</strong> Haz clic en las esferas doradas o selecciona un nodo:</span>
+              <button type="button" class="btn-ghost btn-sm" id="btn-reset-cam">Centrar cámara</button>
+            </div>
+            <div class="vr-quick-btns" id="vr-quick-buttons"></div>
+          </div>
+          <div class="aframe-wrapper">
+            <a-scene id="mixteca-scene" embedded vr-mode-ui="enabled: false" cursor="rayOrigin: mouse" raycaster="objects: .clickable">
+              <!-- Cielo caricatura luminoso y nubes -->
+              <a-sky color="#93C5FD"></a-sky>
+              <a-light type="ambient" color="#ffffff" intensity="0.9"></a-light>
+              <a-light type="directional" position="6 12 8" intensity="0.9" color="#FEF3C7"></a-light>
+
+              <!-- Sol estilo ilustración -->
+              <a-sphere position="9 9.5 -16" radius="1.5" color="#FBBF24" material="shader: flat"></a-sphere>
+              <a-ring position="9 9.5 -16" radius-inner="1.65" radius-outer="1.95" color="#FDE68A" material="shader: flat"></a-ring>
+
+              <!-- Nubes low-poly -->
+              <a-entity position="-7 7.5 -13">
+                <a-sphere radius="0.9" color="#FFFFFF" material="shader: flat"></a-sphere>
+                <a-sphere position="0.8 0.2 0" radius="1.1" color="#FFFFFF" material="shader: flat"></a-sphere>
+                <a-sphere position="1.7 -0.1 0" radius="0.8" color="#FFFFFF" material="shader: flat"></a-sphere>
+              </a-entity>
+              <a-entity position="4 8 -14">
+                <a-sphere radius="0.8" color="#FFFFFF" material="shader: flat"></a-sphere>
+                <a-sphere position="0.8 0.15 0" radius="1.0" color="#FFFFFF" material="shader: flat"></a-sphere>
+                <a-sphere position="1.5 -0.1 0" radius="0.75" color="#FFFFFF" material="shader: flat"></a-sphere>
+              </a-entity>
+
+              <!-- Suelo valle verde-dorado estilo maqueta -->
+              <a-cylinder position="0 -0.25 -4.5" radius="14" height="0.5" color="#86EFAC"></a-cylinder>
+              <a-ring position="0 0.02 -4.5" rotation="-90 0 0" radius-inner="13.6" radius-outer="14" color="#15803D"></a-ring>
+
+              <!-- Cerros caricatura en el horizonte -->
+              <a-cone position="-7.5 2.0 -11" radius-bottom="4.8" height="4.2" color="#F59E0B"></a-cone>
+              <a-cone position="-7.5 3.4 -11" radius-bottom="1.6" height="1.4" color="#FDE68A"></a-cone>
+              <a-cone position="7.2 2.4 -11.5" radius-bottom="5.2" height="5.0" color="#D97706"></a-cone>
+              <a-cone position="0 1.8 -12.5" radius-bottom="4.2" height="3.8" color="#B45309"></a-cone>
+
+              <!-- Río azul serpenteante y puente -->
+              <a-plane position="0 0.03 -4.2" rotation="-90 8 0" width="24" height="1.15" color="#38BDF8"></a-plane>
+              <a-box position="0 0.14 -4.2" width="1.6" height="0.16" depth="1.5" color="#92400E"></a-box>
+
+              <!-- Decoración: Cactáceas / Pitayas y arbolitos estilizados -->
+              <a-entity position="-6.2 0 -2.0">
+                <a-cylinder radius="0.14" height="1.1" position="0 0.55 0" color="#15803D"></a-cylinder>
+                <a-sphere radius="0.14" position="0 1.1 0" color="#15803D"></a-sphere>
+                <a-sphere radius="0.09" position="0 1.26 0" color="#E11D48"></a-sphere>
+              </a-entity>
+              <a-entity position="6.3 0 -5.2">
+                <a-cylinder radius="0.14" height="1.2" position="0 0.6 0" color="#15803D"></a-cylinder>
+                <a-sphere radius="0.14" position="0 1.2 0" color="#15803D"></a-sphere>
+                <a-sphere radius="0.09" position="0 1.36 0" color="#E11D48"></a-sphere>
+              </a-entity>
+              <a-entity position="-3.4 0 -1.6">
+                <a-cylinder radius="0.1" height="0.6" position="0 0.3 0" color="#78350F"></a-cylinder>
+                <a-dodecahedron radius="0.55" position="0 0.9 0" color="#22C55E"></a-dodecahedron>
+              </a-entity>
+              <a-entity position="3.2 0 -1.7">
+                <a-cylinder radius="0.1" height="0.6" position="0 0.3 0" color="#78350F"></a-cylinder>
+                <a-dodecahedron radius="0.55" position="0 0.9 0" color="#22C55E"></a-dodecahedron>
+              </a-entity>
+
+              <!-- NODO 1: Agroindustria (Casita empacadora con techo a dos aguas + esfera clicable) -->
+              <a-entity id="node-agro" position="-4.6 0 -3.4">
+                <a-cylinder class="clickable" data-node="node-agro" radius="1.15" height="0.14" position="0 0.07 0" color="#1E293B"></a-cylinder>
+                <a-box class="clickable" data-node="node-agro" width="1.35" height="0.95" depth="1.2" position="0 0.6 0" color="#EFF6FF"></a-box>
+                <a-cone class="clickable" data-node="node-agro" radius-bottom="1.05" height="0.65" position="0 1.4 0" rotation="0 45 0" segments-radial="4" color="#1B396A"></a-cone>
+                <a-torus position="0 2.15 0" rotation="90 0 0" radius="0.46" radius-tubular="0.045" color="#FBBF24" animation="property: rotation; to: 90 360 0; dur: 3500; loop: true; easing: linear"></a-torus>
+                <a-sphere class="clickable" data-node="node-agro" position="0 2.15 0" radius="0.36" color="#F59E0B" animation="property: position; to: 0 2.38 0; dir: alternate; dur: 950; loop: true"></a-sphere>
+                <a-plane position="0 3.05 0" width="2.5" height="0.65" color="#1B396A"></a-plane>
+                <a-text value="1. Agroindustria\n(Pitaya y Mango)" align="center" position="0 3.05 0.02" color="#FFFFFF" width="4.4"></a-text>
+              </a-entity>
+
+              <!-- NODO 2: Agua (Tanque elevado azul + esfera clicable) -->
+              <a-entity id="node-agua" position="-2.3 0 -6.4">
+                <a-cylinder class="clickable" data-node="node-agua" radius="1.15" height="0.14" position="0 0.07 0" color="#1E293B"></a-cylinder>
+                <a-cylinder class="clickable" data-node="node-agua" radius="0.22" height="0.7" position="0 0.45 0" color="#475569"></a-cylinder>
+                <a-cylinder class="clickable" data-node="node-agua" radius="0.75" height="0.85" position="0 1.15 0" color="#0284C7"></a-cylinder>
+                <a-torus position="0 2.15 0" rotation="90 0 0" radius="0.46" radius-tubular="0.045" color="#FBBF24" animation="property: rotation; to: 90 360 0; dur: 3500; loop: true; easing: linear"></a-torus>
+                <a-sphere class="clickable" data-node="node-agua" position="0 2.15 0" radius="0.36" color="#F59E0B" animation="property: position; to: 0 2.38 0; dir: alternate; dur: 1100; loop: true"></a-sphere>
+                <a-plane position="0 3.05 0" width="2.5" height="0.65" color="#0369A1"></a-plane>
+                <a-text value="2. Infraestructura\nHidrica y Pluvial" align="center" position="0 3.05 0.02" color="#FFFFFF" width="4.4"></a-text>
+              </a-entity>
+
+              <!-- NODO 3: Artesanía (Taller guinda con horno de barro + esfera clicable) -->
+              <a-entity id="node-artesania" position="0.1 0 -2.6">
+                <a-cylinder class="clickable" data-node="node-artesania" radius="1.15" height="0.14" position="0 0.07 0" color="#1E293B"></a-cylinder>
+                <a-box class="clickable" data-node="node-artesania" width="1.4" height="0.9" depth="1.1" position="0 0.58 0" color="#FEF2F4"></a-box>
+                <a-cone class="clickable" data-node="node-artesania" radius-bottom="1.05" height="0.65" position="0 1.35 0" rotation="0 45 0" segments-radial="4" color="#802434"></a-cone>
+                <a-torus position="0 2.15 0" rotation="90 0 0" radius="0.46" radius-tubular="0.045" color="#FBBF24" animation="property: rotation; to: 90 360 0; dur: 3500; loop: true; easing: linear"></a-torus>
+                <a-sphere class="clickable" data-node="node-artesania" position="0 2.15 0" radius="0.36" color="#F59E0B" animation="property: position; to: 0 2.38 0; dir: alternate; dur: 900; loop: true"></a-sphere>
+                <a-plane position="0 3.05 0" width="2.6" height="0.65" color="#802434"></a-plane>
+                <a-text value="3. Barro Policromado\ny Comercio Digital" align="center" position="0 3.05 0.02" color="#FFFFFF" width="4.4"></a-text>
+              </a-entity>
+
+              <!-- NODO 4: Energía Solar (Panel fotovoltaico + esfera clicable) -->
+              <a-entity id="node-energia" position="2.6 0 -6.2">
+                <a-cylinder class="clickable" data-node="node-energia" radius="1.15" height="0.14" position="0 0.07 0" color="#1E293B"></a-cylinder>
+                <a-cylinder class="clickable" data-node="node-energia" radius="0.14" height="0.8" position="0 0.5 0" color="#334155"></a-cylinder>
+                <a-box class="clickable" data-node="node-energia" width="1.35" height="0.12" depth="0.95" position="0 0.95 0" rotation="28 0 0" color="#1D4ED8"></a-box>
+                <a-torus position="0 2.15 0" rotation="90 0 0" radius="0.46" radius-tubular="0.045" color="#FBBF24" animation="property: rotation; to: 90 360 0; dur: 3500; loop: true; easing: linear"></a-torus>
+                <a-sphere class="clickable" data-node="node-energia" position="0 2.15 0" radius="0.36" color="#F59E0B" animation="property: position; to: 0 2.38 0; dir: alternate; dur: 1050; loop: true"></a-sphere>
+                <a-plane position="0 3.05 0" width="2.5" height="0.65" color="#15803D"></a-plane>
+                <a-text value="4. Energia Solar\ny Bombeo Rural" align="center" position="0 3.05 0.02" color="#FFFFFF" width="4.4"></a-text>
+              </a-entity>
+
+              <!-- NODO 5: Cooperativas (Centro comunitario + esfera clicable) -->
+              <a-entity id="node-cooperativa" position="4.8 0 -3.2">
+                <a-cylinder class="clickable" data-node="node-cooperativa" radius="1.15" height="0.14" position="0 0.07 0" color="#1E293B"></a-cylinder>
+                <a-box class="clickable" data-node="node-cooperativa" width="1.35" height="0.95" depth="1.2" position="0 0.6 0" color="#FFFBEB"></a-box>
+                <a-cone class="clickable" data-node="node-cooperativa" radius-bottom="1.05" height="0.65" position="0 1.4 0" rotation="0 45 0" segments-radial="4" color="#B45309"></a-cone>
+                <a-torus position="0 2.15 0" rotation="90 0 0" radius="0.46" radius-tubular="0.045" color="#FBBF24" animation="property: rotation; to: 90 360 0; dur: 3500; loop: true; easing: linear"></a-torus>
+                <a-sphere class="clickable" data-node="node-cooperativa" position="0 2.15 0" radius="0.36" color="#F59E0B" animation="property: position; to: 0 2.38 0; dir: alternate; dur: 1150; loop: true"></a-sphere>
+                <a-plane position="0 3.05 0" width="2.5" height="0.65" color="#92400E"></a-plane>
+                <a-text value="5. Economia Social\ny Cooperativas" align="center" position="0 3.05 0.02" color="#FFFFFF" width="4.4"></a-text>
+              </a-entity>
+
+              <a-camera id="main-cam" position="0 3.1 3.6" rotation="-10 0 0" look-controls wasd-controls></a-camera>
+            </a-scene>
+          </div>
+        </div>
+
+        <aside class="card vr-inspector" id="vr-inspector">
+          <div class="empty-state" id="vr-empty">
+            <h3>Inspector Territorial</h3>
+            <p class="small-text">Haz clic sobre cualquiera de las <strong>5 esferas doradas</strong> en el escenario 3D (o en los botones superiores) para desplegar su ficha diagnóstica y registrar tu propuesta.</p>
+          </div>
+          <div id="vr-detail" class="hidden">
+            <span class="badge-azul" id="vrd-tag">Nodo Territorial</span>
+            <h3 id="vrd-title">Título del nodo</h3>
+            <p id="vrd-desc" class="small-text"></p>
+            <div class="info-box">
+              <strong>Contexto y problemática en la Mixteca:</strong>
+              <p id="vrd-context"></p>
+            </div>
+            <div class="info-box">
+              <strong>Indicador crítico registrado:</strong>
+              <p id="vrd-metric"></p>
+            </div>
+            <div class="info-box">
+              <strong>Sinergia de carreras sugerida:</strong>
+              <p id="vrd-careers"></p>
+            </div>
+            <label class="mt-12">
+              <span>Análisis de intervención desde tu asignatura (mín. 40 caracteres) *</span>
+              <textarea id="vrd-note" rows="4" placeholder="Describe qué problema específico abordarían tus estudiantes, qué entregable técnico generarían y con qué otra carrera colaborarían..."></textarea>
+            </label>
+            <button type="button" class="btn-primary w-100 mt-12" id="btn-save-node">Guardar análisis de este nodo</button>
+          </div>
+        </aside>
+      </div>
+
+      <div class="module-footer">
+        <button type="button" class="btn-ghost" data-goto="mod0">&larr; Volver al Encuadre</button>
+        <button type="button" class="btn-primary" id="btn-to-mod2" disabled>Documenta 3 nodos para continuar &rarr;</button>
+      </div>
+    </section>
+
+    <!-- ==================== MÓDULO 2: SIMULADOR ==================== -->
+    <section class="module" id="mod2">
+      <div class="module-header">
+        <div>
+          <span class="badge-guinda">Módulo 2 · Duración estimada: 30 minutos</span>
+          <h2>Simulador de Equilibrio: ¿Proyecto de Aula o Motor de Arraigo?</h2>
+        </div>
+        <div class="status-chip" id="m2-status">Retos resueltos: 0 / 3 escenarios</div>
+      </div>
+
+      <div class="grid-2 mb-20">
+        <div class="card">
+          <span class="sub-tag">Presentación</span>
+          <h3>El arte de calibrar un proyecto sin sobredimensionarlo</h3>
+          <p class="small-text">
+            Un error común al diseñar proyectos integradores es creer que "más es siempre mejor": querer involucrar demasiadas variables al 100% genera sobre-ingeniería, exceso de trámites o costos inviables para un taller rural. El reto pedagógico consiste en hallar el <strong>equilibrio óptimo</strong> entre rigor técnico, apropiación local, codiseño e indicadores.
+          </p>
+        </div>
+        <div class="card">
+          <span class="sub-tag">Objetivo de Aprendizaje</span>
+          <h3>¿Qué lograrás en este módulo?</h3>
+          <p class="small-text">
+            Calibrar 3 escenarios reales de Acatlán de Osorio evitando tanto el abandono por falta de vinculación como el colapso por sobre-complejidad, logrando &ge; 80% en Impacto Comunitario y Arraigo Profesional.
+          </p>
+        </div>
+      </div>
+
+      <div class="grid-2 mb-20">
+        <div class="card">
+          <span class="sub-tag">Videos Incrustados</span>
+          <h3>Impacto Comunitario y Proyectos Innovadores</h3>
+          <div class="video-stack">
+            <div>
+              <strong class="small-text">1. El aprendizaje-servicio solidario: historias de impacto</strong>
+              <div class="video-embed mt-8">
+                <iframe src="https://www.youtube.com/embed/9FR-rJM-KqY" title="Aprendizaje-servicio solidario" allowfullscreen loading="lazy"></iframe>
+              </div>
+            </div>
+            <div>
+              <strong class="small-text">2. Cómo implementar proyectos innovadores en el aula</strong>
+              <div class="video-embed mt-8">
+                <iframe src="https://www.youtube.com/embed/gUZ3FxhxpnI" title="Proyectos innovadores en el aula" allowfullscreen loading="lazy"></iframe>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <span class="sub-tag">Bibliografía Básica con Enlaces Directos</span>
+          <h3>Lecturas de Referencia</h3>
+          <ul class="biblio-list">
+            <li>
+              <strong>Max-Neef, M. (1993).</strong> <em>Desarrollo a escala humana: conceptos, aplicaciones y algunas reflexiones.</em> Editorial Nordan.<br/>
+              <a href="https://www.daghammarskjold.se/wp-content/uploads/1986/08/86_especial.pdf" target="_blank" rel="noopener" class="link-btn">Consultar obra completa (PDF) &nearr;</a>
+            </li>
+            <li>
+              <strong>Coraggio, J. L. (2011).</strong> <em>Economía social y solidaria: El trabajo antes que el capital.</em> Ediciones Abya-Yala.<br/>
+              <a href="https://www.coraggioeconomia.org/jlc/archivos%20para%20descargar/economiasocial.pdf" target="_blank" rel="noopener" class="link-btn">Descargar libro abierto (PDF) &nearr;</a>
+            </li>
+            <li>
+              <strong>CONEVAL (2024).</strong> <em>Medición multidimensional de la pobreza a nivel municipal en Puebla.</em><br/>
+              <a href="https://www.coneval.org.mx/Medicion/MP/Paginas/Pobreza_2022.aspx" target="_blank" rel="noopener" class="link-btn">Ver datos oficiales CONEVAL &nearr;</a>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card mb-20">
+        <span class="sub-tag">Actividad Práctica · Calibración de Escenarios</span>
+        <h3>Instrucciones del Simulador</h3>
+        <p class="small-text mb-12">
+          Resuelve los <strong>3 escenarios</strong> seleccionándolos en el menú. <strong>Cuidado:</strong> llevar todos los controles al 100% provoca parálisis por sobre-ingeniería y exceso de burocracia, reduciendo la viabilidad real. Ajusta cada variable en su rango óptimo (aprox. 70%–90%) hasta alcanzar <strong>&ge; 80%</strong> en ambos indicadores.
+        </p>
+        <div class="sim-case-bar">
+          <label for="sim-case-select"><strong>Escenario activo:</strong></label>
+          <select id="sim-case-select">
+            <option value="pitaya">Escenario 1: Deshidratado solar y empaque de pitaya/mango regional</option>
+            <option value="barro">Escenario 2: Digitalización comercial y control fiscal para talleres de barro policromado</option>
+            <option value="agua">Escenario 3: Telemetría de bajo costo para ollas de captación pluvial comunitaria</option>
+          </select>
+          <div class="case-badges" id="sim-case-badges"></div>
+        </div>
+        <div class="info-box mt-12" id="sim-case-context"></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Variables de Calibración Pedagógica</h3>
+          <p class="small-text muted mb-16">Busca el equilibrio realista para un semestre de 16 semanas:</p>
+
+          <div class="slider-group">
+            <div class="slider-head">
+              <span>1. Articulación entre carreras (Óptimo: 70% - 88%)</span>
+              <strong id="val-trans">25%</strong>
+            </div>
+            <input type="range" id="sl-trans" min="0" max="100" value="25" />
+            <small>Muy bajo = aislamiento · &gt;92% = exceso de comités y burocracia académica</small>
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-head">
+              <span>2. Sofisticación técnica vs. apropiación local (Óptimo: 75% - 92%)</span>
+              <strong id="val-tech">75%</strong>
+            </div>
+            <input type="range" id="sl-tech" min="0" max="100" value="75" />
+            <small>Muy bajo = solución precaria · &gt;95% = sobre-ingeniería imposible de reparar localmente</small>
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-head">
+              <span>3. Intensidad de participación comunitaria (Óptimo: 75% - 90%)</span>
+              <strong id="val-actor">30%</strong>
+            </div>
+            <input type="range" id="sl-actor" min="0" max="100" value="30" />
+            <small>Muy bajo = diseño de escritorio · &gt;94% = sobrecarga de reuniones al productor</small>
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-head">
+              <span>4. Densidad de indicadores y seguimiento (Óptimo: 70% - 88%)</span>
+              <strong id="val-kpi">20%</strong>
+            </div>
+            <input type="range" id="sl-kpi" min="0" max="100" value="20" />
+            <small>Muy bajo = sin evidencia · &gt;92% = exceso de formatos administrativos en lugar de acción</small>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Proyección de Resultados en la Comunidad</h3>
+          <div class="kpi-row">
+            <div class="kpi-box">
+              <span>Impacto Comunitario Medible</span>
+              <strong id="kpi-impact">0%</strong>
+            </div>
+            <div class="kpi-box">
+              <span>Probabilidad de Arraigo / Autoempleo</span>
+              <strong id="kpi-retention">0%</strong>
+            </div>
+          </div>
+          <div class="chart-box">
+            <canvas id="simChart"></canvas>
+          </div>
+          <div class="alert-box mt-12" id="sim-feedback"></div>
+          <button type="button" class="btn-primary w-100 mt-12" id="btn-validate-sim-case" disabled>Validar y registrar este escenario</button>
+        </div>
+      </div>
+
+      <div class="module-footer">
+        <button type="button" class="btn-ghost" data-goto="mod1">&larr; Volver al Territorio 3D</button>
+        <button type="button" class="btn-primary" id="btn-to-mod3" disabled>Resuelve los 3 escenarios para continuar &rarr;</button>
+      </div>
+    </section>
+
+    <!-- ==================== MÓDULO 3: MATRIZ ==================== -->
+    <section class="module" id="mod3">
+      <div class="module-header">
+        <div>
+          <span class="badge-guinda">Módulo 3 · Duración estimada: 40 minutos</span>
+          <h2>Arquitecto de la Matriz de Transversalidad Situada</h2>
+        </div>
+        <div class="status-chip" id="m3-validator-chip">Completitud de Matriz: 0%</div>
+      </div>
+
+      <div class="grid-2 mb-20">
+        <div class="card">
+          <span class="sub-tag">Presentación</span>
+          <h3>De la intención pedagógica al instrumento planeador</h3>
+          <p class="small-text">
+            Este módulo constituye el núcleo creativo del curso (40 minutos). Aquí traducirás tus hallazgos territoriales en una <strong>Matriz de Transversalidad Situada</strong> lista para presentarse ante tu Academia. Un proyecto socio-tecnológico sólido vincula al menos dos programas educativos, define un actor receptor concreto en la Mixteca y establece indicadores cuantitativos verificables.
+          </p>
+        </div>
+        <div class="card">
+          <span class="sub-tag">Objetivo de Aprendizaje</span>
+          <h3>¿Qué lograrás en este módulo?</h3>
+          <p class="small-text">
+            Diseñar una propuesta de proyecto integrador interdisciplinario con indicadores técnicos y socioeconómicos medibles, obteniendo un documento PDF con recomendaciones personalizadas para su ejecución durante el semestre.
+          </p>
+        </div>
+      </div>
+
+      <div class="grid-2 mb-20">
+        <div class="card">
+          <span class="sub-tag">Video Incrustado</span>
+          <h3>Formulación de Indicadores y Línea Base Social</h3>
+          <div class="video-embed mt-8">
+            <iframe src="https://www.youtube.com/embed/TJcZjvElB88" title="Proyectos Sociales e Indicadores de Impacto" allowfullscreen loading="lazy"></iframe>
+          </div>
+        </div>
+        <div class="card">
+          <span class="sub-tag">Bibliografía Básica con Enlaces Directos</span>
+          <h3>Guías Metodológicas para Indicadores</h3>
+          <ul class="biblio-list">
+            <li>
+              <strong>CONEVAL (2013).</strong> <em>Manual para el Diseño y la Construcción de Indicadores: Instrumentos principales para el monitoreo de programas sociales.</em><br/>
+              <a href="https://www.coneval.org.mx/InformesPublicaciones/Paginas/Mosaicos/Manual-para-el-diseno-y-la-construccion-de-indicadores.aspx" target="_blank" rel="noopener" class="link-btn">Descargar Manual CONEVAL &nearr;</a>
+            </li>
+            <li>
+              <strong>Ortegón, E., Pacheco, J. F., & Prieto, A. (2015).</strong> <em>Metodología del marco lógico para la planificación, el seguimiento y la evaluación de proyectos.</em> CEPAL.<br/>
+              <a href="https://repositorio.cepal.org/bitstream/handle/11362/5607/S057518_es.pdf" target="_blank" rel="noopener" class="link-btn">Descargar Manual CEPAL (PDF) &nearr;</a>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="matrix-layout">
+        <div id="form-matrix" class="card form-stack">
+          <h3>Construcción Guiada del Proyecto Socio-Tecnológico</h3>
+          <div id="imported-notes-banner" class="info-box hidden"></div>
+
+          <fieldset>
+            <legend>A. Diagnóstico Territorial Situado (25%)</legend>
+            <label>
+              <span>Comunidad, junta auxiliar o municipio de la Mixteca *</span>
+              <input type="text" id="mx-comunidad" placeholder="Ej. San Bernardo, Acatlán de Osorio, Puebla" />
+            </label>
+            <label>
+              <span>Actor social o productivo receptor (con quien se trabaja) *</span>
+              <input type="text" id="mx-actor" placeholder="Ej. Sociedad Cooperativa de Productores de Pitaya 'La Mixteca'" />
+            </label>
+            <label>
+              <span>Problemática real identificada (mínimo 15 caracteres) *</span>
+              <textarea id="mx-problema" rows="2" placeholder="Describe el cuello de botella técnico, productivo o administrativo..."></textarea>
+            </label>
+          </fieldset>
+
+          <fieldset>
+            <legend>B. Articulación Curricular Transversal (25%)</legend>
+            <div class="grid-2">
+              <label>
+                <span>Carrera y Asignatura Líder</span>
+                <input type="text" id="mx-lider" readonly />
+              </label>
+              <label>
+                <span>Carrera Aliada (Sinergia Curricular) *</span>
+                <select id="mx-aliada">
+                  <option value="">Selecciona carrera aliada...</option>
+                  <option value="Ingeniería Industrial">Ingeniería Industrial</option>
+                  <option value="Ingeniería Electrónica">Ingeniería Electrónica</option>
+                  <option value="Ingeniería Informática">Ingeniería Informática</option>
+                  <option value="Ingeniería Civil">Ingeniería Civil</option>
+                  <option value="Ingeniería en Industrias Alimentarias">Ingeniería en Industrias Alimentarias</option>
+                  <option value="Ingeniería en Gestión Empresarial">Ingeniería en Gestión Empresarial</option>
+                  <option value="Contador Público">Contador Público</option>
+                  <option value="Otra disciplina / Academia">Otra disciplina / Academia</option>
+                </select>
+              </label>
+            </div>
+            <label>
+              <span>Asignatura aliada y aportación técnica específica *</span>
+              <input type="text" id="mx-aporte-aliada" placeholder="Ej. Costos Empresariales (Contador Público): determinación de punto de equilibrio y régimen fiscal" />
+            </label>
+          </fieldset>
+
+          <fieldset>
+            <legend>C. Solución Propuesta e Indicadores Medibles (50%)</legend>
+            <label>
+              <span>Título del Proyecto Integrador *</span>
+              <input type="text" id="mx-titulo" placeholder="Ej. Sistema híbrido de deshidratación solar y comercialización directa de pitaya" />
+            </label>
+            <label>
+              <span>Indicador Medible 1 (Técnico / Productivo — incluye cifra o %) *</span>
+              <input type="text" id="mx-kpi1" placeholder="Ej. Reducir en 35% la merma postcosecha en un lote piloto de 500 kg" />
+            </label>
+            <label>
+              <span>Indicador Medible 2 (Social / Económico — incluye cifra o %) *</span>
+              <input type="text" id="mx-kpi2" placeholder="Ej. Incrementar en 25% el ingreso neto de 12 familias productoras en 6 meses" />
+            </label>
+            <label>
+              <span>Mecanismo de Arraigo Profesional (¿Cómo retiene talento en Acatlán?) *</span>
+              <textarea id="mx-arraigo" rows="2" placeholder="Ej. Creación de 3 residencias profesionales remuneradas y constitución de microempresa juvenil local..."></textarea>
+            </label>
+          </fieldset>
+        </div>
+
+        <aside class="card preview-panel">
+          <div class="preview-header">
+            <div>
+              <h3>Avance de la Matriz: <span id="matrix-pct-label" style="color:var(--tecnm-guinda);">0%</span></h3>
+              <small class="muted" id="matrix-missing-hint">Completa los 4 bloques (100%) para habilitar la descarga del PDF.</small>
+            </div>
+            <button type="button" class="btn-secondary btn-sm" id="btn-download-matrix" disabled>Descargar PDF</button>
+          </div>
+          <div class="progress-track-light mb-12"><div class="progress-fill-guinda" id="matrix-progress-bar"></div></div>
+
+          <ul class="checklist" id="matrix-checklist">
+            <li id="chk-actor"><strong>25%</strong> · Actor comunitario y diagnóstico situado</li>
+            <li id="chk-trans"><strong>25%</strong> · Articulación real entre al menos 2 carreras</li>
+            <li id="chk-kpi"><strong>25%</strong> · 2 indicadores cuantitativos medibles (con cifras/%)</li>
+            <li id="chk-arraigo"><strong>25%</strong> · Título y estrategia explícita de arraigo local</li>
+          </ul>
+
+          <hr />
+          <h4 class="mt-12 mb-8">Vista Previa del Documento + Guía de Aplicación</h4>
+          <div id="pdf-matrix-template" class="pdf-sheet">
+            <div class="pdf-head">
+              <strong>CURSO DE FORMACIÓN DOCENTE · LABORATORIO DE PROYECTOS</strong>
+              <span>Matriz de Transversalidad Curricular y Guía de Aplicación en Aula</span>
+              <small>Enfoque de Humanismo para la Justicia Social y Desarrollo Regional</small>
+            </div>
+            <table class="pdf-table">
+              <tr><th>Docente:</th><td id="prev-docente">—</td></tr>
+              <tr><th>Carrera / Asignatura Líder:</th><td id="prev-lider">—</td></tr>
+              <tr><th>Carrera Aliada:</th><td id="prev-aliada">—</td></tr>
+              <tr><th>Comunidad / Actor Receptor:</th><td id="prev-actor">—</td></tr>
+              <tr><th>Proyecto Integrador:</th><td id="prev-titulo">—</td></tr>
+              <tr><th>Problemática Atendida:</th><td id="prev-problema">—</td></tr>
+              <tr><th>Indicador Técnico (KPI 1):</th><td id="prev-kpi1">—</td></tr>
+              <tr><th>Indicador Socioeconómico (KPI 2):</th><td id="prev-kpi2">—</td></tr>
+              <tr><th>Estrategia de Arraigo:</th><td id="prev-arraigo">—</td></tr>
+            </table>
+            <div class="pdf-recs">
+              <strong>Recomendaciones Personalizadas para Implementación en Clase:</strong>
+              <ul id="prev-recommendations">
+                <li>Completa los campos de tu matriz para generar recomendaciones específicas de ejecución.</li>
+              </ul>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <div class="module-footer">
+        <button type="button" class="btn-ghost" data-goto="mod2">&larr; Volver al Simulador</button>
+        <button type="button" class="btn-primary" id="btn-to-mod4" disabled>Alcanza 100% en la Matriz para continuar &rarr;</button>
+      </div>
+    </section>
+
+    <!-- ==================== MÓDULO 4: AUDITORÍA FORMATIVA ==================== -->
+    <section class="module" id="mod4">
+      <div class="module-header">
+        <div>
+          <span class="badge-guinda">Módulo 4 · Duración estimada: 15 minutos</span>
+          <h2>Auditoría Formativa de Viabilidad Socio-Tecnológica</h2>
+        </div>
+        <div class="status-chip" id="m4-score">Aciertos: 0 / 6 casos</div>
+      </div>
+
+      <div class="grid-2 mb-20">
+        <div class="card">
+          <span class="sub-tag">Presentación</span>
+          <h3>Evaluación formativa para prevenir fallas comunes</h3>
+          <p class="small-text">
+            Antes de llevar tu matriz al aula, es fundamental auditar los riesgos más frecuentes en proyectos comunitarios: dependencia tecnológica externa, asistencialismo sin transferencia de capacidades, falta de línea base o desvinculación entre academias.
+          </p>
+        </div>
+        <div class="card">
+          <span class="sub-tag">Objetivo de Aprendizaje</span>
+          <h3>¿Qué lograrás en este módulo?</h3>
+          <p class="small-text">
+            Analizar 6 situaciones reales de implementación docente en la Mixteca Poblana, tomando decisiones fundamentadas en criterios de sostenibilidad, ética comunitaria y transversalidad curricular (requieres al menos 5 de 6 aciertos para acreditar).
+          </p>
+        </div>
+      </div>
+
+      <div class="grid-2 mb-20">
+        <div class="card">
+          <span class="sub-tag">Video Incrustado</span>
+          <h3>Tecnologías Cognitivas y Aprendizaje-Servicio</h3>
+          <div class="video-embed mt-8">
+            <iframe src="https://www.youtube.com/embed/wuvcYeoOynE" title="Aprendizaje-Servicio para Alto Impacto" allowfullscreen loading="lazy"></iframe>
+          </div>
+        </div>
+        <div class="card">
+          <span class="sub-tag">Filtro de Calidad antes de salir a campo</span>
+          <h3>Criterios de Validación Ética y Técnica</h3>
+          <svg viewBox="0 0 440 130" class="responsive-svg mt-8" role="img" aria-label="Filtro de calidad de proyectos">
+            <rect x="5" y="15" width="130" height="90" rx="8" fill="#EFF6FF" stroke="#1B396A" stroke-width="1.5"/>
+            <text x="70" y="45" text-anchor="middle" font-weight="700" font-size="11" fill="#1B396A">¿Es apropiable?</text>
+            <text x="70" y="65" text-anchor="middle" font-size="10" fill="#334155">Costo y mantenimiento</text>
+            <text x="70" y="80" text-anchor="middle" font-size="10" fill="#334155">accesible en la región</text>
+
+            <rect x="155" y="15" width="130" height="90" rx="8" fill="#FEF2F4" stroke="#802434" stroke-width="1.5"/>
+            <text x="220" y="45" text-anchor="middle" font-weight="700" font-size="11" fill="#802434">¿Es transversal?</text>
+            <text x="220" y="65" text-anchor="middle" font-size="10" fill="#334155">Integra competencias</text>
+            <text x="220" y="80" text-anchor="middle" font-size="10" fill="#334155">técnicas y de gestión</text>
+
+            <rect x="305" y="15" width="130" height="90" rx="8" fill="#F0FDF4" stroke="#15803D" stroke-width="1.5"/>
+            <text x="370" y="45" text-anchor="middle" font-weight="700" font-size="11" fill="#15803D">¿Es medible?</text>
+            <text x="370" y="65" text-anchor="middle" font-size="10" fill="#334155">Línea base inicial y</text>
+            <text x="370" y="80" text-anchor="middle" font-size="10" fill="#334155">meta cuantitativa</text>
+          </svg>
+        </div>
+      </div>
+
+      <div id="quiz-container" class="quiz-stack"></div>
+
+      <div class="card completion-card hidden" id="audit-summary-panel">
+        <div class="badge-verde" id="audit-badge">Auditoría Acreditada</div>
+        <h3>Diagnóstico de tu Auditoría Formativa</h3>
+        <p id="audit-feedback-text" class="small-text mt-8"></p>
+        <div class="btn-row mt-12">
+          <button type="button" class="btn-primary" id="btn-to-mod5">Ir a Plantillas Word y Reconocimiento &rarr;</button>
+          <button type="button" class="btn-secondary" id="btn-mod4-matrix-pdf">Descargar Matriz y Guía de Aplicación (.pdf)</button>
+        </div>
+      </div>
+
+      <div class="module-footer">
+        <button type="button" class="btn-ghost" data-goto="mod3">&larr; Volver a la Matriz</button>
+      </div>
+    </section>
+
+    <!-- ==================== MÓDULO 5: PLANTILLAS Y RECONOCIMIENTO ==================== -->
+    <section class="module" id="mod5">
+      <div class="module-header">
+        <div>
+          <span class="badge-verde">Cierre del Curso · Caja de Herramientas Docente</span>
+          <h2>Guía de Implementación en Clase, Plantillas Word y Reconocimiento</h2>
+        </div>
+        <div class="status-chip" id="m5-status">Estado: Verificando requisitos...</div>
+      </div>
+
+      <div class="card mb-20" id="cert-gate-banner">
+        <h3>Estado de Acreditación de Actividades</h3>
+        <p class="small-text muted mb-12">Para emitir tu Reconocimiento de Participación debes haber completado los 4 módulos previos:</p>
+        <ul class="checklist" id="final-requirements-list">
+          <li id="req-mod0">Registro completo del docente participante</li>
+          <li id="req-mod1">Módulo 1: Al menos 3 nodos territoriales documentados en el Mirador 3D</li>
+          <li id="req-mod2">Módulo 2: Los 3 escenarios del Simulador resueltos (&ge; 80%)</li>
+          <li id="req-mod3">Módulo 3: Matriz de Transversalidad completada al 100%</li>
+          <li id="req-mod4">Módulo 4: Auditoría Formativa acreditada (mínimo 5/6 aciertos)</li>
+        </ul>
+
+        <div id="cert-unlocked-box" class="hidden mt-16">
+          <div class="alert-box success mb-16">
+            <strong>¡Felicidades, <span id="final-doc-name">Docente</span>!</strong> Has acreditado satisfactoriamente las 2 horas del componente asincrónico. Ya puedes descargar tu <strong>Reconocimiento de Participación (horizontal)</strong> y tu <strong>Matriz con Guía de Aplicación</strong>.
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn-primary" id="btn-final-cert-pdf">Descargar Reconocimiento de Participación (.pdf)</button>
+            <button type="button" class="btn-secondary" id="btn-final-matrix-pdf">Descargar Matriz y Guía de Aplicación (.pdf)</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card mb-20">
+        <span class="sub-tag">Recursos Listos para el Aula (Microsoft Word)</span>
+        <h3>Plantillas Editables para tus Estudiantes (.doc)</h3>
+        <p class="small-text muted mb-16">Descarga estas tres herramientas diseñadas con formato profesional para Word para acompañar a tus equipos estudiantiles durante el semestre:</p>
+
+        <div class="grid-3">
+          <div class="template-card">
+            <h4>1. Ficha de Línea Base Comunitaria</h4>
+            <p class="small-text">Instrumento con tablas estructuradas para que tus estudiantes levanten datos reales antes de diseñar cualquier prototipo.</p>
+            <button type="button" class="btn-primary btn-sm w-100 mt-12" onclick="downloadWordTemplate('lineabase')">Descargar para Word (.doc)</button>
+          </div>
+          <div class="template-card">
+            <h4>2. Carta de Codiseño con Actor Local</h4>
+            <p class="small-text">Formato institucional de acuerdo de colaboración entre el equipo estudiantil y el taller, productor o comité comunitario.</p>
+            <button type="button" class="btn-primary btn-sm w-100 mt-12" onclick="downloadWordTemplate('carta')">Descargar para Word (.doc)</button>
+          </div>
+          <div class="template-card">
+            <h4>3. Rúbrica de Evaluación Transversal</h4>
+            <p class="small-text">Matriz de evaluación ponderada para calificar rigor técnico, viabilidad financiera y pertinencia social.</p>
+            <button type="button" class="btn-primary btn-sm w-100 mt-12" onclick="downloadWordTemplate('rubrica')">Descargar para Word (.doc)</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card mb-20">
+        <span class="sub-tag">Hoja de Ruta Semestral</span>
+        <h3>Recomendaciones para Aplicar Proyectos Transversales en 16 Semanas</h3>
+        <ul class="timeline-list">
+          <li><strong>Semanas 1 a 3 · Inmersión y Línea Base:</strong> Organiza equipos mixtos entre tu asignatura y la carrera aliada. Realicen al menos una visita de diagnóstico o entrevista estructurada con el actor local.</li>
+          <li><strong>Semanas 4 a 8 · Diseño Conceptual y Validación Temprana:</strong> Antes de construir o programar, presenta un boceto o corrida financiera preliminar al productor para recibir retroalimentación real.</li>
+          <li><strong>Semanas 9 a 13 · Prototipado de Bajo Costo y Prueba Piloto:</strong> Prioriza materiales locales y registra mediciones comparativas contra la línea base inicial.</li>
+          <li><strong>Semanas 14 a 16 · Entrega Técnica y Ruta de Continuidad:</strong> Entrega un manual operativo sencillo al actor comunitario y define si el proyecto puede escalar a Residencia Profesional o incubación.</li>
+        </ul>
+      </div>
+
+      <!-- Mensaje de agradecimiento final -->
+      <div class="thanks-banner">
+        <h3>¡Muchas gracias por tu participación y compromiso docente!</h3>
+        <p>
+          Tu labor en el aula es el puente que transforma el conocimiento técnico en oportunidades dignas, innovación situada y bienestar para nuestra región. ¡Mucho éxito en la implementación de tu proyecto transversal!
+        </p>
+      </div>
+
+      <!-- Plantilla oculta de Reconocimiento Horizontal -->
+      <div id="cert-source-wrapper" style="display:none;">
+        <div id="pdf-cert-template" class="cert-landscape">
+          <div class="cert-outer-frame">
+            <div class="cert-inner-frame">
+              <div class="cert-top-ribbon">FORMACIÓN DOCENTE · LABORATORIO DE PROYECTOS</div>
+              <div class="cert-header-flex">
+                <div class="cert-seal">
+                  <svg width="86" height="86" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="50" cy="50" r="45" fill="#1B396A" stroke="#D97706" stroke-width="4"/>
+                    <circle cx="50" cy="50" r="36" fill="none" stroke="#FDE68A" stroke-width="1.5" stroke-dasharray="3,2"/>
+                    <polygon points="50,20 57,38 76,38 61,49 67,67 50,56 33,67 39,49 24,38 43,38" fill="#FBBF24"/>
+                    <text x="50" y="81" text-anchor="middle" font-family="Montserrat, sans-serif" font-weight="800" font-size="9" fill="#FFFFFF">2 HORAS</text>
+                  </svg>
+                </div>
+                <div class="cert-heading-text">
+                  <p class="cert-kicker">SE OTORGA EL PRESENTE</p>
+                  <h2 class="cert-title">RECONOCIMIENTO DE PARTICIPACIÓN</h2>
+                </div>
+                <div class="cert-seal">
+                  <svg width="86" height="86" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="50" cy="50" r="45" fill="#802434" stroke="#D97706" stroke-width="4"/>
+                    <circle cx="50" cy="50" r="36" fill="none" stroke="#FDE68A" stroke-width="1.5"/>
+                    <path d="M32 54 L45 66 L70 36" stroke="#FBBF24" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                    <text x="50" y="81" text-anchor="middle" font-family="Montserrat, sans-serif" font-weight="800" font-size="8.5" fill="#FFFFFF">ACREDITADO</text>
+                  </svg>
+                </div>
+              </div>
+
+              <p class="cert-body">a:</p>
+              <h3 class="cert-name" id="cert-nombre">—</h3>
+              <p class="cert-dept" id="cert-carrera">—</p>
+
+              <p class="cert-desc">
+                Por su destacada participación y acreditación de las actividades asincrónicas en línea (<strong>2 horas</strong>) del <strong>Curso de Formación Docente: Laboratorio de Proyectos</strong>, enfocado en la transversalidad curricular, el humanismo para la justicia social y el desarrollo comunitario, diseñando la propuesta titulada:
+              </p>
+
+              <div class="cert-proj" id="cert-proyecto">—</div>
+
+              <div class="cert-footer">
+                <span id="cert-folio">Folio de verificación: LAB-2026-000</span>
+                <span>Acatlán de Osorio, Puebla</span>
+                <span id="cert-fecha">Fecha de emisión</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="module-footer">
+        <button type="button" class="btn-ghost" data-goto="mod4">&larr; Volver a la Auditoría</button>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
