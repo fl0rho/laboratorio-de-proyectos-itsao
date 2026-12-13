@@ -194,22 +194,66 @@ const QUIZ_CASES = [
   }
 ];
 
+function isModuleUnlocked(modId) {
+  if (modId === "welcome" || modId === "mod0") return true;
+  const r0 = !!(state.docente.nombre && state.docente.carrera);
+  if (modId === "mod1") return r0;
+  const r1 = Object.values(state.nodeNotes).filter(t => (t || "").trim().length >= 40).length >= 3;
+  if (modId === "mod2") return r0 && r1;
+  const r2 = Object.keys(state.simSolvedCases).length >= 3;
+  if (modId === "mod3") return r0 && r1 && r2;
+  const c1 = state.matrix.comunidad.trim().length >= 3 && state.matrix.actor.trim().length >= 3 && state.matrix.problema.trim().length >= 15;
+  const c2 = state.matrix.aliada !== "" && state.matrix.aporteAliada.trim().length >= 8;
+  const c3 = /\d/.test(state.matrix.kpi1 || "") && /\d/.test(state.matrix.kpi2 || "");
+  const c4 = state.matrix.titulo.trim().length >= 5 && state.matrix.arraigo.trim().length >= 10;
+  const r3 = c1 && c2 && c3 && c4;
+  if (modId === "mod4") return r0 && r1 && r2 && r3;
+  const r4 = Object.keys(state.quizSolved).length >= 5;
+  if (modId === "mod5") return r0 && r1 && r2 && r3 && r4;
+  return false;
+}
+
+let isTransitioning = false;
+
 function switchModule(modId) {
-  document.querySelectorAll(".module").forEach(m => m.classList.remove("active"));
-  document.querySelectorAll(".step-btn").forEach(b => b.classList.remove("active"));
+  if (!isModuleUnlocked(modId) || isTransitioning) return;
+
+  const currentMod = document.querySelector(".module.active");
   const targetMod = document.getElementById(modId);
+  if (!targetMod || currentMod === targetMod) return;
+
+  isTransitioning = true;
+
+  document.querySelectorAll(".step-btn").forEach(b => b.classList.remove("active"));
   const targetNav = document.getElementById(`nav-${modId}`);
-  if (targetMod) targetMod.classList.add("active");
   if (targetNav) targetNav.classList.add("active");
-  window.scrollTo({ top: 0, behavior: "smooth" });
-  if (modId === "mod3") syncMatrixPreview();
-  if (modId === "mod5") checkFinalCertification();
+
+  if (currentMod) {
+    currentMod.classList.remove("visible");
+    currentMod.classList.add("leaving");
+
+    setTimeout(() => {
+      currentMod.classList.remove("active", "leaving");
+      targetMod.classList.add("active");
+      void targetMod.offsetWidth;
+      targetMod.classList.add("visible");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      if (modId === "mod3") syncMatrixPreview();
+      if (modId === "mod5") checkFinalCertification();
+      isTransitioning = false;
+    }, 340);
+  } else {
+    targetMod.classList.add("active");
+    void targetMod.offsetWidth;
+    targetMod.classList.add("visible");
+    isTransitioning = false;
+  }
 }
 
 document.querySelectorAll(".step-btn, [data-goto]").forEach(btn => {
   btn.addEventListener("click", () => {
     const target = btn.dataset.target || btn.dataset.goto;
-    if (target) switchModule(target);
+    if (target && isModuleUnlocked(target)) switchModule(target);
   });
 });
 
