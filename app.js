@@ -1026,6 +1026,19 @@ function updateGlobalProgress() {
     document.getElementById("nav-mod4").classList.add("done");
     document.getElementById("nav-mod5").classList.add("done");
   }
+
+  ["welcome", "mod0", "mod1", "mod2", "mod3", "mod4", "mod5"].forEach(id => {
+    const navBtn = document.getElementById(`nav-${id}`);
+    if (!navBtn) return;
+    if (isModuleUnlocked(id)) {
+      navBtn.classList.remove("locked");
+      navBtn.removeAttribute("title");
+    } else {
+      navBtn.classList.add("locked");
+      navBtn.title = "Completa el módulo anterior para revelar este tema";
+    }
+  });
+
   document.getElementById("global-progress-text").textContent = `${pct}%`;
   document.getElementById("global-progress-bar").style.width = `${pct}%`;
 }
