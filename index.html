@@ -65,8 +65,8 @@
   </header>
 
   <main class="container">
-    <!-- ==================== PÁGINA DE BIENVENIDA ==================== -->
-    <section class="module active" id="welcome">
+   <!-- ==================== PÁGINA DE BIENVENIDA ==================== -->
+    <section class="module active visible" id="welcome">
       <div class="welcome-card">
         <div class="welcome-grid">
           <div class="welcome-copy">
@@ -86,85 +86,20 @@
           </div>
 
           <div class="welcome-art">
-            <!-- Ilustración editorial vectorial libre de derechos: comunidad, universidad y naturaleza de la Mixteca -->
-            <svg viewBox="0 0 500 390" class="responsive-svg" role="img" aria-label="Ilustración de colaboración entre estudiantes, docentes y comunidad en la Mixteca">
-              <defs>
-                <linearGradient id="bgSunset" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#DBEAFE"/>
-                  <stop offset="55%" stop-color="#FEF3C7"/>
-                  <stop offset="100%" stop-color="#FDE68A"/>
-                </linearGradient>
-                <linearGradient id="mountainBack" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stop-color="#3B82F6"/>
-                  <stop offset="100%" stop-color="#1E3A8A"/>
-                </linearGradient>
-                <linearGradient id="mountainFront" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#16A34A"/>
-                  <stop offset="100%" stop-color="#14532D"/>
-                </linearGradient>
-              </defs>
-
-              <rect x="0" y="0" width="500" height="390" rx="20" fill="url(#bgSunset)"/>
-              <!-- Sol cálido -->
-              <circle cx="390" cy="82" r="44" fill="#FBBF24" opacity="0.45"/>
-              <circle cx="390" cy="82" r="30" fill="#F59E0B"/>
-
-              <!-- Nubes suaves -->
-              <g fill="#FFFFFF" opacity="0.85">
-                <circle cx="95" cy="70" r="18"/><circle cx="115" cy="65" r="22"/><circle cx="138" cy="72" r="16"/>
-                <circle cx="255" cy="54" r="14"/><circle cx="272" cy="50" r="17"/><circle cx="290" cy="56" r="13"/>
-              </g>
-
-              <!-- Cerros de la Mixteca -->
-              <path d="M0 245 Q130 135 270 230 T500 195 L500 390 L0 390 Z" fill="url(#mountainBack)" opacity="0.85"/>
-              <path d="M0 275 Q175 195 340 265 T500 245 L500 390 L0 390 Z" fill="#D97706" opacity="0.82"/>
-              <path d="M0 305 Q230 260 500 300 L500 390 L0 390 Z" fill="url(#mountainFront)"/>
-
-              <!-- Talleres y casas comunitarias -->
-              <g transform="translate(68, 228)">
-                <rect x="0" y="22" width="64" height="44" rx="4" fill="#FFFBEB" stroke="#92400E" stroke-width="2"/>
-                <polygon points="-6,22 32,-4 70,22" fill="#802434"/>
-                <rect x="24" y="40" width="16" height="26" fill="#78350F"/>
-                <rect x="8" y="32" width="11" height="11" fill="#38BDF8"/>
-              </g>
-
-              <!-- Paneles solares y cultivo -->
-              <g transform="translate(345, 232)">
-                <rect x="12" y="34" width="6" height="24" fill="#334155"/>
-                <polygon points="0,34 26,16 54,22 28,40" fill="#1D4ED8" stroke="#93C5FD" stroke-width="1.5"/>
-              </g>
-
-              <!-- Cactáceas / Pitayas estilizadas -->
-              <g fill="#15803D">
-                <rect x="172" y="254" width="10" height="36" rx="5"/>
-                <path d="M172 272 Q160 272 160 260" stroke="#15803D" stroke-width="6" fill="none" stroke-linecap="round"/>
-                <path d="M182 266 Q194 266 194 255" stroke="#15803D" stroke-width="6" fill="none" stroke-linecap="round"/>
-                <circle cx="177" cy="252" r="4" fill="#E11D48"/>
-              </g>
-
-              <!-- Personas colaborando (Docente, Estudiante y Productora) -->
-              <!-- Persona 1 -->
-              <circle cx="222" cy="264" r="13" fill="#FDBA74"/>
-              <path d="M204 316 Q204 282 222 282 Q240 282 240 316 Z" fill="#1B396A"/>
-              <!-- Persona 2 -->
-              <circle cx="262" cy="260" r="13" fill="#F59E0B"/>
-              <path d="M244 316 Q244 278 262 278 Q280 278 280 316 Z" fill="#802434"/>
-              <!-- Persona 3 -->
-              <circle cx="302" cy="265" r="13" fill="#FDBA74"/>
-              <path d="M284 316 Q284 283 302 283 Q320 283 320 316 Z" fill="#047857"/>
-
-              <!-- Cinta inferior -->
-              <rect x="55" y="332" width="390" height="36" rx="18" fill="#FFFFFF" opacity="0.95"/>
-              <text x="250" y="355" text-anchor="middle" font-family="Montserrat, sans-serif" font-weight="700" font-size="12" fill="#1B396A">
-                Ciencia + Comunidad + Arraigo en la Mixteca Poblana
-              </text>
-            </svg>
+            <div class="welcome-photo-frame">
+              <img src="acatlan.jpg" alt="Vista panorámica al atardecer de Acatlán de Osorio en la Mixteca Poblana" class="welcome-photo" />
+              <div class="welcome-photo-overlay"></div>
+              <div class="welcome-photo-caption">
+                <span class="photo-kicker">Acatlán de Osorio · Mixteca Poblana</span>
+                <strong>Ciencia + Comunidad + Arraigo Regional</strong>
+              </div>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ==================== MÓDULO 0: ENCUADRE ==================== -->
+    <!-- ==================== MÓDULO 0: ENCUADRE (SOLO REGISTRO) ==================== -->
     <section class="module" id="mod0">
       <div class="hero-card">
         <div class="hero-tag">Módulo 0 · Encuadre y Registro (10 minutos)</div>
@@ -177,74 +112,45 @@
         </p>
       </div>
 
-      <div class="grid-2">
-        <div class="card">
-          <h3>1. Registro del Docente Participante</h3>
-          <p class="muted small-text mb-12">Tus datos y avances de cada módulo se guardan en tu navegador y se envían automáticamente a la hoja de registro cada vez que guardas una actividad.</p>
-          <div id="form-docente" class="form-stack">
-            <label>
-              <span>Nombre completo del docente (como aparecerá en tu reconocimiento) *</span>
-              <input type="text" id="doc-nombre" placeholder="Ej. Mtra. Laura Méndez Rosas" />
-            </label>
-            <label>
-              <span>Correo electrónico institucional o de contacto *</span>
-              <input type="email" id="doc-correo" placeholder="Ej. laura.mendez@itsao.edu.mx" />
-            </label>
-            <label>
-              <span>Carrera / Academia base *</span>
-              <select id="doc-carrera">
-                <option value="">Selecciona tu programa educativo...</option>
-                <option value="Ingeniería Industrial">Ingeniería Industrial</option>
-                <option value="Ingeniería Electrónica">Ingeniería Electrónica</option>
-                <option value="Ingeniería Informática">Ingeniería Informática</option>
-                <option value="Ingeniería Civil">Ingeniería Civil</option>
-                <option value="Ingeniería en Industrias Alimentarias">Ingeniería en Industrias Alimentarias</option>
-                <option value="Ingeniería en Gestión Empresarial">Ingeniería en Gestión Empresarial</option>
-                <option value="Contador Público">Contador Público</option>
-                <option value="Otra">Otra (especificar abajo)</option>
-              </select>
-            </label>
-            <label id="wrap-otra-carrera" class="hidden">
-              <span>Especifica el nombre de tu carrera o departamento *</span>
-              <input type="text" id="doc-otra-carrera" placeholder="Ej. Ciencias Básicas / Ingeniería Mecatrónica" />
-            </label>
-            <label>
-              <span>Asignatura(s) que imparte este semestre *</span>
-              <input type="text" id="doc-asignatura" placeholder="Ej. Formulación y Evaluación de Proyectos" />
-            </label>
-            <div class="form-actions">
-              <button type="button" id="btn-save-profile" class="btn-primary w-100">Guardar perfil y comenzar Módulo 1 &rarr;</button>
-            </div>
-            <div id="profile-error-msg" class="small-text" style="color:#B91C1C; font-weight:600;"></div>
-            <div id="sync-status-msg" class="small-text muted"></div>
+      <div class="card registro-center-card">
+        <h3>Registro del Docente Participante</h3>
+        <p class="muted small-text mb-12">Tus datos y avances de cada módulo se guardan en tu navegador y se envían automáticamente a la hoja de registro cada vez que guardas una actividad.</p>
+        <div id="form-docente" class="form-stack">
+          <label>
+            <span>Nombre completo del docente (como aparecerá en tu reconocimiento) *</span>
+            <input type="text" id="doc-nombre" placeholder="Ej. Mtra. Laura Méndez Rosas" />
+          </label>
+          <label>
+            <span>Correo electrónico institucional o de contacto *</span>
+            <input type="email" id="doc-correo" placeholder="Ej. laura.mendez@itsao.edu.mx" />
+          </label>
+          <label>
+            <span>Carrera / Academia base *</span>
+            <select id="doc-carrera">
+              <option value="">Selecciona tu programa educativo...</option>
+              <option value="Ingeniería Industrial">Ingeniería Industrial</option>
+              <option value="Ingeniería Electrónica">Ingeniería Electrónica</option>
+              <option value="Ingeniería Informática">Ingeniería Informática</option>
+              <option value="Ingeniería Civil">Ingeniería Civil</option>
+              <option value="Ingeniería en Industrias Alimentarias">Ingeniería en Industrias Alimentarias</option>
+              <option value="Ingeniería en Gestión Empresarial">Ingeniería en Gestión Empresarial</option>
+              <option value="Contador Público">Contador Público</option>
+              <option value="Otra">Otra (especificar abajo)</option>
+            </select>
+          </label>
+          <label id="wrap-otra-carrera" class="hidden">
+            <span>Especifica el nombre de tu carrera o departamento *</span>
+            <input type="text" id="doc-otra-carrera" placeholder="Ej. Ciencias Básicas / Ingeniería Mecatrónica" />
+          </label>
+          <label>
+            <span>Asignatura(s) que imparte este semestre *</span>
+            <input type="text" id="doc-asignatura" placeholder="Ej. Formulación y Evaluación de Proyectos" />
+          </label>
+          <div class="form-actions">
+            <button type="button" id="btn-save-profile" class="btn-primary w-100">Guardar perfil y comenzar Módulo 1 &rarr;</button>
           </div>
-        </div>
-
-        <div class="card">
-          <h3>2. Temario y Estructura Didáctica (2 Horas)</h3>
-          <p class="small-text muted mb-12">Cada módulo integra presentación, objetivo, esquema visual, videos incrustados, lecturas con enlace directo y práctica aplicada:</p>
-          <ul class="timeline-list">
-            <li>
-              <strong>Módulo 1 · Territorio Vivo y Transversalidad (25 min)</strong>
-              <span>Analiza el enfoque socio-tecnológico, explora 5 nodos reales de Acatlán en el Mirador 3D y documenta oportunidades desde tu asignatura.</span>
-            </li>
-            <li>
-              <strong>Módulo 2 · Simulador de Equilibrio y Arraigo (30 min)</strong>
-              <span>Resuelve 3 escenarios de la Mixteca calibrando transversalidad, apropiación tecnológica, codiseño e indicadores sin caer en sobrecarga burocrática.</span>
-            </li>
-            <li>
-              <strong>Módulo 3 · Arquitecto de Matriz Transversal (40 min)</strong>
-              <span>Construye tu propuesta interdisciplinaria paso a paso, monitorea tu porcentaje de cumplimiento y descarga el PDF con guía de aplicación.</span>
-            </li>
-            <li>
-              <strong>Módulo 4 · Auditoría Formativa de Viabilidad (15 min)</strong>
-              <span>Evalúa 6 casos críticos de implementación en aula y comunidad con retroalimentación especializada.</span>
-            </li>
-            <li>
-              <strong>Módulo 5 · Plantillas para Word y Reconocimiento (Cierre)</strong>
-              <span>Descarga plantillas listas para Word para tus estudiantes y genera tu Reconocimiento de Participación en formato horizontal.</span>
-            </li>
-          </ul>
+          <div id="profile-error-msg" class="small-text" style="color:#B91C1C; font-weight:600;"></div>
+          <div id="sync-status-msg" class="small-text muted"></div>
         </div>
       </div>
 
