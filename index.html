@@ -7,8 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css" />
-  <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
+  <link rel="stylesheet" href="styles.css?v=plaza" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 </head>
@@ -34,7 +33,7 @@
         </button>
         <button type="button" class="step-btn locked" data-target="mod1" id="nav-mod1">
           <span class="step-num">1</span>
-          <span class="step-label">Territorio 3D<small>25 min</small></span>
+          <span class="step-label">La plaza<small>25 min</small></span>
         </button>
         <button type="button" class="step-btn locked" data-target="mod2" id="nav-mod2">
           <span class="step-num">2</span>
@@ -77,7 +76,7 @@
             </p>
             <ul class="welcome-highlights">
               <li><strong>Enfoque Humanista (TecNM 2024):</strong> Ciencia, ingeniería y gestión al servicio de la justicia social y la economía local.</li>
-              <li><strong>Aprendizaje Activo:</strong> Exploración territorial en 3D tipo juego, simulador de equilibrio comunitario y diseño guiado de matriz.</li>
+              <li><strong>Aprendizaje Activo:</strong> Exploración y misiones en la plaza de Acatlán, simulador de equilibrio comunitario y diseño guiado de matriz.</li>
               <li><strong>Productos Tangibles:</strong> Al concluir obtendrás tu Matriz con Guía de Aplicación en Aula, plantillas editables en Word y tu Reconocimiento de Participación.</li>
             </ul>
             <div class="welcome-actions">
@@ -166,7 +165,8 @@
           <span class="badge-guinda">Módulo 1 · Duración estimada: 25 minutos</span>
           <h2>Territorio Vivo: El Reto del Arraigo en la Mixteca Poblana</h2>
         </div>
-        <div class="status-chip" id="m1-counter">Nodos documentados: 0 / 3 requeridos</div>
+        <div class="status-chip" id="m1-counter">0 misiones documentadas · 3 para avanzar</div>
+        <a class="link-btn" href="#plaza-interactiva">Ir a la plaza jugable ↓</a>
       </div>
 
       <div class="grid-2 mb-20">
@@ -263,175 +263,12 @@
         </div>
       </div>
 
-      <div class="card mb-16">
-        <span class="sub-tag">Actividad Práctica · Exploración Territorial</span>
-        <h3>Instrucciones del Mirador 3D Interactivo</h3>
-        <div class="instructions-grid">
-          <div><strong>Paso 1 · Explora:</strong> Haz clic directamente sobre cualquiera de las <strong>5 esferas doradas</strong> o estructuras del pueblo 3D (o usa los botones superiores de cada nodo).</div>
-          <div><strong>Paso 2 · Inspecciona:</strong> Al seleccionar una esfera dorada, se iluminará y desplegará en el panel derecho el diagnóstico técnico y socioeconómico de esa zona.</div>
-          <div><strong>Paso 3 · Documenta:</strong> Redacta un análisis fundamentado (mínimo 40 caracteres) en al menos <strong>3 nodos</strong> sobre cómo tu asignatura aportaría soluciones.</div>
-        </div>
-      </div>
-
-      <div class="vr-layout">
-        <div class="vr-stage card no-pad">
-          <div class="vr-toolbar">
-            <div class="flex-between">
-              <span><strong>Maqueta 3D Estilo Juego:</strong> Haz clic en las esferas doradas o selecciona un nodo:</span>
-              <button type="button" class="btn-ghost btn-sm" id="btn-reset-cam">Centrar cámara</button>
-            </div>
-            <div class="vr-quick-btns" id="vr-quick-buttons"></div>
-          </div>
-          <div class="aframe-wrapper">
-            <a-scene id="mixteca-scene" embedded vr-mode-ui="enabled: false" cursor="rayOrigin: mouse" raycaster="objects: .clickable">
-              <!-- Cielo caricatura luminoso y nubes -->
-              <a-sky color="#93C5FD"></a-sky>
-              <a-light type="ambient" color="#ffffff" intensity="0.9"></a-light>
-              <a-light type="directional" position="6 12 8" intensity="0.9" color="#FEF3C7"></a-light>
-
-              <!-- Sol estilo ilustración -->
-              <a-sphere position="9 9.5 -16" radius="1.5" color="#FBBF24" material="shader: flat"></a-sphere>
-              <a-ring position="9 9.5 -16" radius-inner="1.65" radius-outer="1.95" color="#FDE68A" material="shader: flat"></a-ring>
-
-              <!-- Nubes low-poly -->
-              <a-entity position="-7 7.5 -13">
-                <a-sphere radius="0.9" color="#FFFFFF" material="shader: flat"></a-sphere>
-                <a-sphere position="0.8 0.2 0" radius="1.1" color="#FFFFFF" material="shader: flat"></a-sphere>
-                <a-sphere position="1.7 -0.1 0" radius="0.8" color="#FFFFFF" material="shader: flat"></a-sphere>
-              </a-entity>
-              <a-entity position="4 8 -14">
-                <a-sphere radius="0.8" color="#FFFFFF" material="shader: flat"></a-sphere>
-                <a-sphere position="0.8 0.15 0" radius="1.0" color="#FFFFFF" material="shader: flat"></a-sphere>
-                <a-sphere position="1.5 -0.1 0" radius="0.75" color="#FFFFFF" material="shader: flat"></a-sphere>
-              </a-entity>
-
-              <!-- Suelo valle verde-dorado estilo maqueta -->
-              <a-cylinder position="0 -0.25 -4.5" radius="14" height="0.5" color="#86EFAC"></a-cylinder>
-              <a-ring position="0 0.02 -4.5" rotation="-90 0 0" radius-inner="13.6" radius-outer="14" color="#15803D"></a-ring>
-
-              <!-- Cerros caricatura en el horizonte -->
-              <a-cone position="-7.5 2.0 -11" radius-bottom="4.8" height="4.2" color="#F59E0B"></a-cone>
-              <a-cone position="-7.5 3.4 -11" radius-bottom="1.6" height="1.4" color="#FDE68A"></a-cone>
-              <a-cone position="7.2 2.4 -11.5" radius-bottom="5.2" height="5.0" color="#D97706"></a-cone>
-              <a-cone position="0 1.8 -12.5" radius-bottom="4.2" height="3.8" color="#B45309"></a-cone>
-
-              <!-- Río azul serpenteante y puente -->
-              <a-plane position="0 0.03 -4.2" rotation="-90 8 0" width="24" height="1.15" color="#38BDF8"></a-plane>
-              <a-box position="0 0.14 -4.2" width="1.6" height="0.16" depth="1.5" color="#92400E"></a-box>
-
-              <!-- Decoración: Cactáceas / Pitayas y arbolitos estilizados -->
-              <a-entity position="-6.2 0 -2.0">
-                <a-cylinder radius="0.14" height="1.1" position="0 0.55 0" color="#15803D"></a-cylinder>
-                <a-sphere radius="0.14" position="0 1.1 0" color="#15803D"></a-sphere>
-                <a-sphere radius="0.09" position="0 1.26 0" color="#E11D48"></a-sphere>
-              </a-entity>
-              <a-entity position="6.3 0 -5.2">
-                <a-cylinder radius="0.14" height="1.2" position="0 0.6 0" color="#15803D"></a-cylinder>
-                <a-sphere radius="0.14" position="0 1.2 0" color="#15803D"></a-sphere>
-                <a-sphere radius="0.09" position="0 1.36 0" color="#E11D48"></a-sphere>
-              </a-entity>
-              <a-entity position="-3.4 0 -1.6">
-                <a-cylinder radius="0.1" height="0.6" position="0 0.3 0" color="#78350F"></a-cylinder>
-                <a-dodecahedron radius="0.55" position="0 0.9 0" color="#22C55E"></a-dodecahedron>
-              </a-entity>
-              <a-entity position="3.2 0 -1.7">
-                <a-cylinder radius="0.1" height="0.6" position="0 0.3 0" color="#78350F"></a-cylinder>
-                <a-dodecahedron radius="0.55" position="0 0.9 0" color="#22C55E"></a-dodecahedron>
-              </a-entity>
-
-              <!-- NODO 1: Agroindustria (Casita empacadora con techo a dos aguas + esfera clicable) -->
-              <a-entity id="node-agro" position="-4.6 0 -3.4">
-                <a-cylinder class="clickable" data-node="node-agro" radius="1.15" height="0.14" position="0 0.07 0" color="#1E293B"></a-cylinder>
-                <a-box class="clickable" data-node="node-agro" width="1.35" height="0.95" depth="1.2" position="0 0.6 0" color="#EFF6FF"></a-box>
-                <a-cone class="clickable" data-node="node-agro" radius-bottom="1.05" height="0.65" position="0 1.4 0" rotation="0 45 0" segments-radial="4" color="#1B396A"></a-cone>
-                <a-torus position="0 2.15 0" rotation="90 0 0" radius="0.46" radius-tubular="0.045" color="#FBBF24" animation="property: rotation; to: 90 360 0; dur: 3500; loop: true; easing: linear"></a-torus>
-                <a-sphere class="clickable" data-node="node-agro" position="0 2.15 0" radius="0.36" color="#F59E0B" animation="property: position; to: 0 2.38 0; dir: alternate; dur: 950; loop: true"></a-sphere>
-                <a-plane position="0 3.05 0" width="2.5" height="0.65" color="#1B396A"></a-plane>
-                <a-text value="1. Agroindustria\n(Pitaya y Mango)" align="center" position="0 3.05 0.02" color="#FFFFFF" width="4.4"></a-text>
-              </a-entity>
-
-              <!-- NODO 2: Agua (Tanque elevado azul + esfera clicable) -->
-              <a-entity id="node-agua" position="-2.3 0 -6.4">
-                <a-cylinder class="clickable" data-node="node-agua" radius="1.15" height="0.14" position="0 0.07 0" color="#1E293B"></a-cylinder>
-                <a-cylinder class="clickable" data-node="node-agua" radius="0.22" height="0.7" position="0 0.45 0" color="#475569"></a-cylinder>
-                <a-cylinder class="clickable" data-node="node-agua" radius="0.75" height="0.85" position="0 1.15 0" color="#0284C7"></a-cylinder>
-                <a-torus position="0 2.15 0" rotation="90 0 0" radius="0.46" radius-tubular="0.045" color="#FBBF24" animation="property: rotation; to: 90 360 0; dur: 3500; loop: true; easing: linear"></a-torus>
-                <a-sphere class="clickable" data-node="node-agua" position="0 2.15 0" radius="0.36" color="#F59E0B" animation="property: position; to: 0 2.38 0; dir: alternate; dur: 1100; loop: true"></a-sphere>
-                <a-plane position="0 3.05 0" width="2.5" height="0.65" color="#0369A1"></a-plane>
-                <a-text value="2. Infraestructura\nHidrica y Pluvial" align="center" position="0 3.05 0.02" color="#FFFFFF" width="4.4"></a-text>
-              </a-entity>
-
-              <!-- NODO 3: Artesanía (Taller guinda con horno de barro + esfera clicable) -->
-              <a-entity id="node-artesania" position="0.1 0 -2.6">
-                <a-cylinder class="clickable" data-node="node-artesania" radius="1.15" height="0.14" position="0 0.07 0" color="#1E293B"></a-cylinder>
-                <a-box class="clickable" data-node="node-artesania" width="1.4" height="0.9" depth="1.1" position="0 0.58 0" color="#FEF2F4"></a-box>
-                <a-cone class="clickable" data-node="node-artesania" radius-bottom="1.05" height="0.65" position="0 1.35 0" rotation="0 45 0" segments-radial="4" color="#802434"></a-cone>
-                <a-torus position="0 2.15 0" rotation="90 0 0" radius="0.46" radius-tubular="0.045" color="#FBBF24" animation="property: rotation; to: 90 360 0; dur: 3500; loop: true; easing: linear"></a-torus>
-                <a-sphere class="clickable" data-node="node-artesania" position="0 2.15 0" radius="0.36" color="#F59E0B" animation="property: position; to: 0 2.38 0; dir: alternate; dur: 900; loop: true"></a-sphere>
-                <a-plane position="0 3.05 0" width="2.6" height="0.65" color="#802434"></a-plane>
-                <a-text value="3. Barro Policromado\ny Comercio Digital" align="center" position="0 3.05 0.02" color="#FFFFFF" width="4.4"></a-text>
-              </a-entity>
-
-              <!-- NODO 4: Energía Solar (Panel fotovoltaico + esfera clicable) -->
-              <a-entity id="node-energia" position="2.6 0 -6.2">
-                <a-cylinder class="clickable" data-node="node-energia" radius="1.15" height="0.14" position="0 0.07 0" color="#1E293B"></a-cylinder>
-                <a-cylinder class="clickable" data-node="node-energia" radius="0.14" height="0.8" position="0 0.5 0" color="#334155"></a-cylinder>
-                <a-box class="clickable" data-node="node-energia" width="1.35" height="0.12" depth="0.95" position="0 0.95 0" rotation="28 0 0" color="#1D4ED8"></a-box>
-                <a-torus position="0 2.15 0" rotation="90 0 0" radius="0.46" radius-tubular="0.045" color="#FBBF24" animation="property: rotation; to: 90 360 0; dur: 3500; loop: true; easing: linear"></a-torus>
-                <a-sphere class="clickable" data-node="node-energia" position="0 2.15 0" radius="0.36" color="#F59E0B" animation="property: position; to: 0 2.38 0; dir: alternate; dur: 1050; loop: true"></a-sphere>
-                <a-plane position="0 3.05 0" width="2.5" height="0.65" color="#15803D"></a-plane>
-                <a-text value="4. Energia Solar\ny Bombeo Rural" align="center" position="0 3.05 0.02" color="#FFFFFF" width="4.4"></a-text>
-              </a-entity>
-
-              <!-- NODO 5: Cooperativas (Centro comunitario + esfera clicable) -->
-              <a-entity id="node-cooperativa" position="4.8 0 -3.2">
-                <a-cylinder class="clickable" data-node="node-cooperativa" radius="1.15" height="0.14" position="0 0.07 0" color="#1E293B"></a-cylinder>
-                <a-box class="clickable" data-node="node-cooperativa" width="1.35" height="0.95" depth="1.2" position="0 0.6 0" color="#FFFBEB"></a-box>
-                <a-cone class="clickable" data-node="node-cooperativa" radius-bottom="1.05" height="0.65" position="0 1.4 0" rotation="0 45 0" segments-radial="4" color="#B45309"></a-cone>
-                <a-torus position="0 2.15 0" rotation="90 0 0" radius="0.46" radius-tubular="0.045" color="#FBBF24" animation="property: rotation; to: 90 360 0; dur: 3500; loop: true; easing: linear"></a-torus>
-                <a-sphere class="clickable" data-node="node-cooperativa" position="0 2.15 0" radius="0.36" color="#F59E0B" animation="property: position; to: 0 2.38 0; dir: alternate; dur: 1150; loop: true"></a-sphere>
-                <a-plane position="0 3.05 0" width="2.5" height="0.65" color="#92400E"></a-plane>
-                <a-text value="5. Economia Social\ny Cooperativas" align="center" position="0 3.05 0.02" color="#FFFFFF" width="4.4"></a-text>
-              </a-entity>
-
-              <a-camera id="main-cam" position="0 3.1 3.6" rotation="-10 0 0" look-controls wasd-controls></a-camera>
-            </a-scene>
-          </div>
-        </div>
-
-        <aside class="card vr-inspector" id="vr-inspector">
-          <div class="empty-state" id="vr-empty">
-            <h3>Inspector Territorial</h3>
-            <p class="small-text">Haz clic sobre cualquiera de las <strong>5 esferas doradas</strong> en el escenario 3D (o en los botones superiores) para desplegar su ficha diagnóstica y registrar tu propuesta.</p>
-          </div>
-          <div id="vr-detail" class="hidden">
-            <span class="badge-azul" id="vrd-tag">Nodo Territorial</span>
-            <h3 id="vrd-title">Título del nodo</h3>
-            <p id="vrd-desc" class="small-text"></p>
-            <div class="info-box">
-              <strong>Contexto y problemática en la Mixteca:</strong>
-              <p id="vrd-context"></p>
-            </div>
-            <div class="info-box">
-              <strong>Indicador crítico registrado:</strong>
-              <p id="vrd-metric"></p>
-            </div>
-            <div class="info-box">
-              <strong>Sinergia de carreras sugerida:</strong>
-              <p id="vrd-careers"></p>
-            </div>
-            <label class="mt-12">
-              <span>Análisis de intervención desde tu asignatura (mín. 40 caracteres) *</span>
-              <textarea id="vrd-note" rows="4" placeholder="Describe qué problema específico abordarían tus estudiantes, qué entregable técnico generarían y con qué otra carrera colaborarían..."></textarea>
-            </label>
-            <button type="button" class="btn-primary w-100 mt-12" id="btn-save-node">Guardar análisis de este nodo</button>
-          </div>
-        </aside>
-      </div>
+      <div class="plaza-demo-note" id="plaza-interactiva">Completa tres misiones y registra tus propuestas comunitarias para avanzar al simulador.</div>
+      <iframe class="plaza-embed" id="plaza-frame" title="La plaza de Acatlán, juego de exploración territorial" src="plaza.html?curso=1&amp;v=1" loading="lazy"></iframe>
 
       <div class="module-footer">
         <button type="button" class="btn-ghost" data-goto="mod0">&larr; Volver al Encuadre</button>
-        <button type="button" class="btn-primary" id="btn-to-mod2" disabled>Documenta 3 nodos para continuar &rarr;</button>
+        <button type="button" class="btn-primary" id="btn-to-mod2" disabled>Documenta 3 misiones para continuar &rarr;</button>
       </div>
     </section>
 
@@ -582,7 +419,7 @@
       </div>
 
       <div class="module-footer">
-        <button type="button" class="btn-ghost" data-goto="mod1">&larr; Volver al Territorio 3D</button>
+        <button type="button" class="btn-ghost" data-goto="mod1">&larr; Volver a la plaza</button>
         <button type="button" class="btn-primary" id="btn-to-mod3" disabled>Resuelve los 3 escenarios para continuar &rarr;</button>
       </div>
     </section>
@@ -849,7 +686,7 @@
         <p class="small-text muted mb-12">Para emitir tu Reconocimiento de Participación debes haber completado los 4 módulos previos:</p>
         <ul class="checklist" id="final-requirements-list">
           <li id="req-mod0">Registro completo del docente participante</li>
-          <li id="req-mod1">Módulo 1: Al menos 3 nodos territoriales documentados en el Mirador 3D</li>
+          <li id="req-mod1">Módulo 1: Al menos 3 misiones documentadas en la plaza</li>
           <li id="req-mod2">Módulo 2: Los 3 escenarios del Simulador resueltos (&ge; 80%)</li>
           <li id="req-mod3">Módulo 3: Matriz de Transversalidad completada al 100%</li>
           <li id="req-mod4">Módulo 4: Auditoría Formativa acreditada (mínimo 5/6 aciertos)</li>
@@ -964,6 +801,6 @@
     </section>
   </main>
 
-<script src="app.js"></script>
+<script src="app.js?v=plaza"></script>
 </body>
 </html>

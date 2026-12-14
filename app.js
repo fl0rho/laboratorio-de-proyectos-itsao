@@ -311,107 +311,50 @@ document.getElementById("btn-sync-cloud").addEventListener("click", () => {
   syncToGoogleSheet("sincronizacion_manual");
 });
 
-// ==================== MÓDULO 1 (3D INTERACTIVO) ====================
-let activeNodeId = null;
-
-function initVRModule() {
-  const quickContainer = document.getElementById("vr-quick-buttons");
-  Object.keys(NODES_DATA).forEach(nodeId => {
-    const data = NODES_DATA[nodeId];
-    const btn = document.createElement("button");
-    btn.type = "button";
-    const isDoc = (state.nodeNotes[nodeId] || "").trim().length >= 40;
-    btn.className = "vr-node-pill" + (isDoc ? " visited" : "");
-    btn.textContent = data.tag.split("·")[0].trim();
-    btn.dataset.node = nodeId;
-    btn.addEventListener("click", () => selectVRNode(nodeId));
-    quickContainer.appendChild(btn);
+// ==================== MÓDULO 1 (LA PLAZA) ====================
+function initPlazaModule() {
+  const frame = document.getElementById("plaza-frame");
+  const next = document.getElementById("btn-to-mod2");
+  next.addEventListener("click", () => switchModule("mod2"));
+  frame.addEventListener("load", () => {
+    const origin = location.origin === "null" ? "*" : location.origin;
+    frame.contentWindow.postMessage({event:"curso-solicita-plaza"}, origin);
   });
-
-  document.querySelectorAll("#mixteca-scene .clickable").forEach(mesh => {
-    mesh.addEventListener("click", (evt) => {
-      evt.stopPropagation();
-      const targetNode = mesh.getAttribute("data-node");
-      if (targetNode) selectVRNode(targetNode);
-    });
-  });
-
-  document.getElementById("btn-reset-cam").addEventListener("click", () => {
-    const cam = document.getElementById("main-cam");
-    if (cam) {
-      cam.setAttribute("position", "0 3.1 3.6");
-      cam.setAttribute("rotation", "-10 0 0");
+  window.addEventListener("message", event => {
+    if (event.source !== frame.contentWindow || event.origin !== location.origin || !event.data) return;
+    const data = event.data;
+    if (data.event === "plaza-continuar") {
+      if (!next.disabled) switchModule("mod2");
+      return;
+    }
+    const notes = data.event === "plaza-entrega" ? {[data.id]:data.note}
+      : data.event === "plaza-lista" ? data.notes : null;
+    if (!notes || typeof notes !== "object") return;
+    let changed = false;
+    for (const id of Object.keys(NODES_DATA)) {
+      const note = Object.hasOwn(notes,id) && notes[id];
+      if (typeof note !== "string" || note.trim().length < 40 || note.length > 1800) continue;
+      if (data.event === "plaza-lista" && state.nodeNotes[id]) continue;
+      if (state.nodeNotes[id] === note.trim()) continue;
+      changed = true;
+      state.nodeNotes[id] = note.trim();
+      state.visitedNodes[id] = true;
+    }
+    if (changed) {
+      saveState();
+      updatePlazaStatus();
+      if (data.event === "plaza-entrega") syncToGoogleSheet("analisis_nodo_3d");
     }
   });
-
-  document.getElementById("btn-to-mod2").addEventListener("click", () => {
-    switchModule("mod2");
-  });
-
-  updateVRStatus();
+  updatePlazaStatus();
 }
 
-function selectVRNode(nodeId) {
-  activeNodeId = nodeId;
-  const data = NODES_DATA[nodeId];
-
-  document.querySelectorAll("#mixteca-scene a-sphere.clickable").forEach(sp => {
-    if (sp.getAttribute("data-node") === nodeId) {
-      sp.setAttribute("color", "#10B981");
-      sp.setAttribute("scale", "1.3 1.3 1.3");
-    } else {
-      sp.setAttribute("color", "#F59E0B");
-      sp.setAttribute("scale", "1 1 1");
-    }
-  });
-
-  document.getElementById("vr-empty").classList.add("hidden");
-  document.getElementById("vr-detail").classList.remove("hidden");
-
-  document.getElementById("vrd-tag").textContent = data.tag;
-  document.getElementById("vrd-title").textContent = data.title;
-  document.getElementById("vrd-desc").textContent = data.desc;
-  document.getElementById("vrd-context").textContent = data.context;
-  document.getElementById("vrd-metric").textContent = data.metric;
-  document.getElementById("vrd-careers").textContent = data.careers;
-  document.getElementById("vrd-note").value = state.nodeNotes[nodeId] || "";
-
-  state.visitedNodes[nodeId] = true;
-  saveState();
-}
-
-document.getElementById("btn-save-node").addEventListener("click", () => {
-  if (!activeNodeId) return;
-  const noteVal = document.getElementById("vrd-note").value.trim();
-  if (noteVal.length < 40) {
-    alert("Por favor redacta un análisis un poco más detallado (al menos 40 caracteres) sobre cómo intervendría tu asignatura.");
-    return;
-  }
-  state.nodeNotes[activeNodeId] = noteVal;
-  document.querySelectorAll(".vr-node-pill").forEach(p => {
-    if ((state.nodeNotes[p.dataset.node] || "").trim().length >= 40) {
-      p.classList.add("visited");
-    }
-  });
-  saveState();
-  syncToGoogleSheet("analisis_nodo_3d");
-  updateVRStatus();
-  const btn = document.getElementById("btn-save-node");
-  btn.textContent = "✓ Análisis guardado en bitácora";
-  setTimeout(() => { btn.textContent = "Guardar análisis de este nodo"; }, 1500);
-});
-
-function updateVRStatus() {
-  const documentedCount = Object.values(state.nodeNotes).filter(txt => (txt || "").trim().length >= 40).length;
-  document.getElementById("m1-counter").textContent = `Nodos documentados: ${documentedCount} / 3 requeridos`;
-  const nextBtn = document.getElementById("btn-to-mod2");
-  if (documentedCount >= 3) {
-    nextBtn.disabled = false;
-    nextBtn.textContent = "Continuar al Simulador de Equilibrio →";
-  } else {
-    nextBtn.disabled = true;
-    nextBtn.textContent = `Documenta ${3 - documentedCount} nodo(s) más para continuar →`;
-  }
+function updatePlazaStatus() {
+  const count = Object.values(state.nodeNotes).filter(note => (note || "").trim().length >= 40).length;
+  const next = document.getElementById("btn-to-mod2");
+  document.getElementById("m1-counter").textContent = count + (count === 1 ? " misión documentada" : " misiones documentadas") + " · 3 para avanzar";
+  next.disabled = count < 3;
+  next.textContent = count >= 3 ? "Continuar al Simulador de Equilibrio →" : "Documenta " + (3-count) + " más para continuar →";
 }
 
 // ==================== MÓDULO 2 (SIMULADOR DE EQUILIBRIO REALISTA) ====================
@@ -1044,7 +987,7 @@ function updateGlobalProgress() {
 }
 
 loadDocenteForm();
-initVRModule();
+initPlazaModule();
 initSimulator();
 initMatrixModule();
 initQuizModule();
