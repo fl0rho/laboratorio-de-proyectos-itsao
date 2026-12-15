@@ -1,12 +1,52 @@
-const STORAGE_KEY = "itsao_transversalidad_v3";
+const STORAGE_KEY = "itsao_transversalidad_v5";
 const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxqqX9fHscibVYwOB0uyBEyiG3NwgvwnVhLfdIZUle00JL66Nrwk8nJTxR82iGj68yH/exec";
 
+const DEFAULT_FORUM_POSTS_BY_GROUP = {
+  "Grupo 1": [
+    {
+      id: "seed-g1-1",
+      grupo: "Grupo 1",
+      autor: "Dr. Carlos Ramírez Mendoza",
+      cuerpoAcademico: "CA-ITSAO-02 Sistemas Productivos Sustentables",
+      carrera: "Ingeniería Industrial",
+      asignatura: "Estudio del Trabajo II",
+      aliada: "Ingeniería en Industrias Alimentarias",
+      titulo: "Optimización de tiempos y secado higiénico de pitaya en San Bernardo",
+      objetivo: "Contacto con el área aliada elegida",
+      mensaje: "Buscamos docente del Grupo 1 de Industrias Alimentarias para validar curvas de deshidratación y parámetros de inocuidad. Nosotros aportamos balanceo de líneas y distribución de planta.",
+      fecha: "Ejemplo guía · Grupo 1",
+      isUser: false,
+      comments: [
+        { autor: "Mtra. Elena Vázquez (Alimentarias)", texto: "Nos interesa sumar a nuestro grupo de Tecnología de Frutas y Hortalizas en semana 3." }
+      ]
+    }
+  ],
+  "Grupo 2": [
+    {
+      id: "seed-g2-1",
+      grupo: "Grupo 2",
+      autor: "Mtra. Sofía Herrera Castillo",
+      cuerpoAcademico: "CA-ITSAO-04 Gestión e Innovación Empresarial",
+      carrera: "Ingeniería en Gestión Empresarial",
+      asignatura: "Plan de Negocios",
+      aliada: "Ingeniería Informática",
+      titulo: "Catálogo digital y costos reales para talleres de barro policromado",
+      objetivo: "Explorar alianza con un área diferente",
+      mensaje: "Inicialmente pensamos solo en una tienda web, pero estamos abiertos a colaborar con colegas del Grupo 2 de Contador Público o Informática para integrar inventarios y facturación simplificada.",
+      fecha: "Ejemplo guía · Grupo 2",
+      isUser: false,
+      comments: []
+    }
+  ]
+};
+
 const state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
-  docente: { nombre: "", correo: "", carrera: "", otraCarrera: "", asignatura: "" },
+  docente: { nombre: "", correo: "", grupo: "", carrera: "", otraCarrera: "", cuerpoAcademico: "", asignatura: "" },
   visitedNodes: {},
   nodeNotes: {},
   simSolvedCases: {},
   matrix: {
+    cuerpoAcademico: "",
     comunidad: "",
     actor: "",
     problema: "",
@@ -15,18 +55,80 @@ const state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
     titulo: "",
     kpi1: "",
     kpi2: "",
-    arraigo: ""
+    arraigo: "",
+    riesgoDesc: "",
+    riesgoNivel: "",
+    riesgoMitigacion: ""
+  },
+  forum: {
+    published: false,
+    goal: "Contacto con el área aliada elegida",
+    pitch: "",
+    altArea: "",
+    postsByGroup: {
+      "Grupo 1": DEFAULT_FORUM_POSTS_BY_GROUP["Grupo 1"],
+      "Grupo 2": DEFAULT_FORUM_POSTS_BY_GROUP["Grupo 2"]
+    }
   },
   quizSolved: {},
   quizWrong: {}
 };
 
+// Migración segura de propiedades
+if (!state.docente.grupo) state.docente.grupo = "";
+if (!state.docente.cuerpoAcademico) state.docente.cuerpoAcademico = "";
+if (!state.matrix.cuerpoAcademico) state.matrix.cuerpoAcademico = "";
+if (!state.matrix.riesgoDesc) state.matrix.riesgoDesc = "";
+if (!state.matrix.riesgoNivel) state.matrix.riesgoNivel = "";
+if (!state.matrix.riesgoMitigacion) state.matrix.riesgoMitigacion = "";
+if (!state.forum || !state.forum.postsByGroup) {
+  state.forum = {
+    published: false,
+    goal: "Contacto con el área aliada elegida",
+    pitch: "",
+    altArea: "",
+    postsByGroup: {
+      "Grupo 1": DEFAULT_FORUM_POSTS_BY_GROUP["Grupo 1"],
+      "Grupo 2": DEFAULT_FORUM_POSTS_BY_GROUP["Grupo 2"]
+    }
+  };
+}
+
+// Detectar si se abrió con ?grupo=1 o ?grupo=2 en la URL
+const urlGrupoParam = new URLSearchParams(window.location.search).get("grupo");
+let forcedGroupFromUrl = "";
+if (urlGrupoParam === "1" || urlGrupoParam === "Grupo 1") {
+  forcedGroupFromUrl = "Grupo 1";
+  state.docente.grupo = "Grupo 1";
+} else if (urlGrupoParam === "2" || urlGrupoParam === "Grupo 2") {
+  forcedGroupFromUrl = "Grupo 2";
+  state.docente.grupo = "Grupo 2";
+}
+
+function getActiveGroup() {
+  return state.docente.grupo || forcedGroupFromUrl || "Grupo 1";
+}
+
+function updateGroupBadgesUI() {
+  const grp = state.docente.grupo || forcedGroupFromUrl;
+  const topBadge = document.getElementById("topbar-group-badge");
+  if (topBadge) {
+    if (grp) {
+      topBadge.textContent = grp;
+      topBadge.classList.remove("hidden");
+    } else {
+      topBadge.classList.add("hidden");
+    }
+  }
+}
+
 function saveState() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  updateGroupBadgesUI();
   updateGlobalProgress();
 }
 
-// Envío compatible con Google Apps Script (sin bloqueo CORS preflight)
+// Envío general de progreso a Google Sheets
 async function syncToGoogleSheet(evento = "avance") {
   const statusEl = document.getElementById("sync-status-msg");
   if (!APPS_SCRIPT_URL) return;
@@ -38,11 +140,14 @@ async function syncToGoogleSheet(evento = "avance") {
       : state.docente.carrera;
 
     const payload = {
+      tipo: "avance_general",
       fecha: new Date().toLocaleString("es-MX"),
       evento,
+      grupo: getActiveGroup(),
       nombre: state.docente.nombre || "Sin nombre",
       correo: state.docente.correo || "Sin correo",
       carrera: carreraFinal || "Sin carrera",
+      cuerpo_academico: state.matrix.cuerpoAcademico || state.docente.cuerpoAcademico || "No especificado",
       asignatura: state.docente.asignatura || "Sin asignatura",
       nodos_3d: JSON.stringify(state.nodeNotes),
       simulador_completados: Object.keys(state.simSolvedCases).length,
@@ -53,6 +158,12 @@ async function syncToGoogleSheet(evento = "avance") {
       matriz_kpi1: state.matrix.kpi1,
       matriz_kpi2: state.matrix.kpi2,
       matriz_arraigo: state.matrix.arraigo,
+      matriz_riesgos: state.matrix.riesgoDesc
+        ? `${state.matrix.riesgoDesc} [${state.matrix.riesgoNivel || "N/A"}] -> ${state.matrix.riesgoMitigacion}`
+        : "",
+      foro_publicado: state.forum.published ? "Sí" : "No",
+      foro_objetivo: state.forum.goal || "",
+      foro_mensaje: state.forum.pitch || "",
       auditoria_aciertos: Object.keys(state.quizSolved).length
     };
 
@@ -63,9 +174,71 @@ async function syncToGoogleSheet(evento = "avance") {
       body: JSON.stringify(payload)
     });
 
-    if (statusEl) statusEl.textContent = "✓ Datos enviados y respaldados en Google Sheets.";
+    if (statusEl) statusEl.textContent = `✓ Datos de ${getActiveGroup()} respaldados en Google Sheets.`;
   } catch (err) {
     if (statusEl) statusEl.textContent = "✓ Guardado localmente en este navegador.";
+  }
+}
+
+// Envío específico de publicaciones y comentarios del Foro a la hoja "Foro" filtrada por grupo
+async function sendForumRecordToCloud(record) {
+  if (!APPS_SCRIPT_URL) return;
+  try {
+    await fetch(APPS_SCRIPT_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(record)
+    });
+  } catch (err) {
+    // Respaldo local conservado si no hay conexión
+  }
+}
+
+// Descarga las publicaciones y comentarios exclusivamente del grupo del docente
+async function fetchGroupForumPosts() {
+  const grupo = getActiveGroup();
+  const groupChip = document.getElementById("m4-group-chip");
+  const inlineLabel = document.getElementById("forum-group-inline");
+  const boardLabel = document.getElementById("forum-board-group-label");
+  if (groupChip) groupChip.textContent = `Espacio exclusivo: ${grupo}`;
+  if (inlineLabel) inlineLabel.textContent = grupo;
+  if (boardLabel) boardLabel.textContent = grupo;
+
+  if (!APPS_SCRIPT_URL) {
+    renderForumPosts();
+    return;
+  }
+
+  try {
+    const res = await fetch(`${APPS_SCRIPT_URL}?grupo=${encodeURIComponent(grupo)}`);
+    const json = await res.json();
+    if (json && Array.isArray(json.posts)) {
+      const correoActual = (state.docente.correo || "").trim().toLowerCase();
+      const cloudPosts = json.posts
+        .filter(p => (p.grupo || "").trim() === grupo)
+        .map(p => ({
+          ...p,
+          isUser: correoActual !== "" && String(p.id || "").toLowerCase().includes(correoActual)
+        }));
+
+      const localPosts = state.forum.postsByGroup[grupo] || [];
+      const userLocalPost = localPosts.find(p => p.isUser);
+
+      let merged = cloudPosts;
+      if (userLocalPost && !cloudPosts.some(p => p.id === userLocalPost.id)) {
+        merged = [userLocalPost, ...cloudPosts];
+      }
+      if (merged.length === 0) {
+        merged = DEFAULT_FORUM_POSTS_BY_GROUP[grupo] || [];
+      }
+
+      state.forum.postsByGroup[grupo] = merged;
+      saveState();
+      renderForumPosts();
+    }
+  } catch (err) {
+    renderForumPosts();
   }
 }
 
@@ -130,7 +303,6 @@ const SIM_CASES = {
   }
 };
 
-// Opciones equilibradas en longitud y complejidad para evitar respuestas obvias
 const QUIZ_CASES = [
   {
     id: "q1",
@@ -194,22 +366,28 @@ const QUIZ_CASES = [
   }
 ];
 
+function isMatrixReady() {
+  const c1 = state.matrix.comunidad.trim().length >= 3 && state.matrix.actor.trim().length >= 3 && state.matrix.problema.trim().length >= 15;
+  const c2 = state.matrix.aliada !== "" && state.matrix.aporteAliada.trim().length >= 8;
+  const c3 = /\d/.test(state.matrix.kpi1 || "") && /\d/.test(state.matrix.kpi2 || "");
+  const c4 = state.matrix.titulo.trim().length >= 5 && state.matrix.arraigo.trim().length >= 10;
+  return c1 && c2 && c3 && c4;
+}
+
 function isModuleUnlocked(modId) {
   if (modId === "welcome" || modId === "mod0") return true;
-  const r0 = !!(state.docente.nombre && state.docente.carrera);
+  const r0 = !!(state.docente.nombre && state.docente.grupo && state.docente.carrera);
   if (modId === "mod1") return r0;
   const r1 = Object.values(state.nodeNotes).filter(t => (t || "").trim().length >= 40).length >= 3;
   if (modId === "mod2") return r0 && r1;
   const r2 = Object.keys(state.simSolvedCases).length >= 3;
   if (modId === "mod3") return r0 && r1 && r2;
-  const c1 = state.matrix.comunidad.trim().length >= 3 && state.matrix.actor.trim().length >= 3 && state.matrix.problema.trim().length >= 15;
-  const c2 = state.matrix.aliada !== "" && state.matrix.aporteAliada.trim().length >= 8;
-  const c3 = /\d/.test(state.matrix.kpi1 || "") && /\d/.test(state.matrix.kpi2 || "");
-  const c4 = state.matrix.titulo.trim().length >= 5 && state.matrix.arraigo.trim().length >= 10;
-  const r3 = c1 && c2 && c3 && c4;
+  const r3 = isMatrixReady();
   if (modId === "mod4") return r0 && r1 && r2 && r3;
-  const r4 = Object.keys(state.quizSolved).length >= 5;
+  const r4 = !!state.forum.published;
   if (modId === "mod5") return r0 && r1 && r2 && r3 && r4;
+  const r5 = Object.keys(state.quizSolved).length >= 5;
+  if (modId === "mod6") return r0 && r1 && r2 && r3 && r4 && r5;
   return false;
 }
 
@@ -239,7 +417,8 @@ function switchModule(modId) {
       targetMod.classList.add("visible");
       window.scrollTo({ top: 0, behavior: "smooth" });
       if (modId === "mod3") syncMatrixPreview();
-      if (modId === "mod5") checkFinalCertification();
+      if (modId === "mod4") syncForumView();
+      if (modId === "mod6") checkFinalCertification();
       isTransitioning = false;
     }, 340);
   } else {
@@ -275,24 +454,36 @@ selectCarrera.addEventListener("change", () => {
 function loadDocenteForm() {
   document.getElementById("doc-nombre").value = state.docente.nombre || "";
   document.getElementById("doc-correo").value = state.docente.correo || "";
+
+  const grupoEl = document.getElementById("doc-grupo");
+  grupoEl.value = state.docente.grupo || forcedGroupFromUrl || "";
+  if (forcedGroupFromUrl) {
+    grupoEl.disabled = true;
+    grupoEl.title = `Grupo asignado mediante enlace (${forcedGroupFromUrl})`;
+  }
+
   document.getElementById("doc-carrera").value = state.docente.carrera || "";
   document.getElementById("doc-otra-carrera").value = state.docente.otraCarrera || "";
+  document.getElementById("doc-cuerpo-academico").value = state.docente.cuerpoAcademico || "";
   document.getElementById("doc-asignatura").value = state.docente.asignatura || "";
   if (state.docente.carrera === "Otra") {
     wrapOtraCarrera.classList.remove("hidden");
   }
+  updateGroupBadgesUI();
 }
 
 document.getElementById("btn-save-profile").addEventListener("click", () => {
   const errEl = document.getElementById("profile-error-msg");
   const nombre = document.getElementById("doc-nombre").value.trim();
   const correo = document.getElementById("doc-correo").value.trim();
+  const grupo = document.getElementById("doc-grupo").value;
   const carrera = document.getElementById("doc-carrera").value;
   const otraCarrera = document.getElementById("doc-otra-carrera").value.trim();
+  const cuerpoAcademico = document.getElementById("doc-cuerpo-academico").value.trim();
   const asignatura = document.getElementById("doc-asignatura").value.trim();
 
-  if (!nombre || !correo || !carrera || !asignatura) {
-    errEl.textContent = "Por favor completa todos los campos obligatorios (*) antes de continuar.";
+  if (!nombre || !correo || !grupo || !carrera || !asignatura) {
+    errEl.textContent = "Por favor completa todos los campos obligatorios (*), incluyendo tu grupo asignado.";
     return;
   }
   if (carrera === "Otra" && !otraCarrera) {
@@ -301,7 +492,10 @@ document.getElementById("btn-save-profile").addEventListener("click", () => {
   }
 
   errEl.textContent = "";
-  state.docente = { nombre, correo, carrera, otraCarrera, asignatura };
+  state.docente = { nombre, correo, grupo, carrera, otraCarrera, cuerpoAcademico, asignatura };
+  if (!state.matrix.cuerpoAcademico && cuerpoAcademico) {
+    state.matrix.cuerpoAcademico = cuerpoAcademico;
+  }
   saveState();
   syncToGoogleSheet("registro_docente");
   switchModule("mod1");
@@ -318,7 +512,7 @@ function initPlazaModule() {
   next.addEventListener("click", () => switchModule("mod2"));
   frame.addEventListener("load", () => {
     const origin = location.origin === "null" ? "*" : location.origin;
-    frame.contentWindow.postMessage({event:"curso-solicita-plaza"}, origin);
+    frame.contentWindow.postMessage({ event: "curso-solicita-plaza" }, origin);
   });
   window.addEventListener("message", event => {
     if (event.source !== frame.contentWindow || event.origin !== location.origin || !event.data) return;
@@ -327,12 +521,12 @@ function initPlazaModule() {
       if (!next.disabled) switchModule("mod2");
       return;
     }
-    const notes = data.event === "plaza-entrega" ? {[data.id]:data.note}
+    const notes = data.event === "plaza-entrega" ? { [data.id]: data.note }
       : data.event === "plaza-lista" ? data.notes : null;
     if (!notes || typeof notes !== "object") return;
     let changed = false;
     for (const id of Object.keys(NODES_DATA)) {
-      const note = Object.hasOwn(notes,id) && notes[id];
+      const note = Object.hasOwn(notes, id) && notes[id];
       if (typeof note !== "string" || note.trim().length < 40 || note.length > 1800) continue;
       if (data.event === "plaza-lista" && state.nodeNotes[id]) continue;
       if (state.nodeNotes[id] === note.trim()) continue;
@@ -354,7 +548,7 @@ function updatePlazaStatus() {
   const next = document.getElementById("btn-to-mod2");
   document.getElementById("m1-counter").textContent = count + (count === 1 ? " misión documentada" : " misiones documentadas") + " · 3 para avanzar";
   next.disabled = count < 3;
-  next.textContent = count >= 3 ? "Continuar al Simulador de Equilibrio →" : "Documenta " + (3-count) + " más para continuar →";
+  next.textContent = count >= 3 ? "Continuar al Simulador de Equilibrio →" : "Documenta " + (3 - count) + " más para continuar →";
 }
 
 // ==================== MÓDULO 2 (SIMULADOR DE EQUILIBRIO REALISTA) ====================
@@ -510,15 +704,36 @@ function updateSimStatus() {
 }
 
 // ==================== MÓDULO 3 (MATRIZ) ====================
-const matrixFields = ["comunidad", "actor", "problema", "aliada", "aporteAliada", "titulo", "kpi1", "kpi2", "arraigo"];
+const matrixFieldMap = {
+  cuerpoAcademico: "mx-cuerpo-academico",
+  comunidad: "mx-comunidad",
+  actor: "mx-actor",
+  problema: "mx-problema",
+  aliada: "mx-aliada",
+  aporteAliada: "mx-aporte-aliada",
+  titulo: "mx-titulo",
+  kpi1: "mx-kpi1",
+  kpi2: "mx-kpi2",
+  arraigo: "mx-arraigo",
+  riesgoDesc: "mx-riesgo-desc",
+  riesgoNivel: "mx-riesgo-nivel",
+  riesgoMitigacion: "mx-riesgo-mitigacion"
+};
 
 function initMatrixModule() {
-  matrixFields.forEach(key => {
-    const el = document.getElementById(`mx-${key === "aporteAliada" ? "aporte-aliada" : key}`);
+  Object.entries(matrixFieldMap).forEach(([key, domId]) => {
+    const el = document.getElementById(domId);
     if (!el) return;
+    if (key === "cuerpoAcademico" && !state.matrix.cuerpoAcademico && state.docente.cuerpoAcademico) {
+      state.matrix.cuerpoAcademico = state.docente.cuerpoAcademico;
+    }
     el.value = state.matrix[key] || "";
-    el.addEventListener("input", () => {
+    const evt = el.tagName === "SELECT" ? "change" : "input";
+    el.addEventListener(evt, () => {
       state.matrix[key] = el.value;
+      if (key === "cuerpoAcademico") {
+        state.docente.cuerpoAcademico = el.value;
+      }
       saveState();
       syncMatrixPreview();
     });
@@ -541,6 +756,11 @@ function generateCustomRecommendations() {
   const recs = [];
   const aliada = state.matrix.aliada;
   const problema = (state.matrix.problema || "").toLowerCase();
+  const cuerpo = (state.matrix.cuerpoAcademico || state.docente.cuerpoAcademico || "").trim();
+
+  if (cuerpo && cuerpo.toLowerCase() !== "ninguno") {
+    recs.push(`Vincular los entregables de campo con las Líneas de Generación y Aplicación del Conocimiento (LGAC) del Cuerpo Académico "${cuerpo}" para documentar productos de investigación aplicada.`);
+  }
 
   if (aliada.includes("Gestión") || aliada.includes("Contador")) {
     recs.push("Organizar una sesión conjunta en semana 5 para construir la estructura de costos unitarios, punto de equilibrio y régimen fiscal simplificado junto con el actor receptor.");
@@ -558,6 +778,10 @@ function generateCustomRecommendations() {
     recs.push("Aplicar la Ficha de Línea Base en la semana 2 para contrastar los indicadores iniciales frente a los resultados de cierre de semestre.");
   }
 
+  if (state.matrix.riesgoDesc && state.matrix.riesgoDesc.trim().length > 0) {
+    recs.push(`Dar seguimiento quincenal al riesgo registrado ("${state.matrix.riesgoDesc.trim()}") ejecutando su plan de mitigación desde la etapa diagnóstica.`);
+  }
+
   recs.push("Vincular a los estudiantes con mejor desempeño para continuar el proyecto mediante Residencia Profesional o servicio social comunitario en Acatlán de Osorio.");
   return recs;
 }
@@ -569,6 +793,12 @@ function syncMatrixPreview() {
   const liderStr = `${carreraDoc} — ${state.docente.asignatura || "Asignatura no definida"}`;
   document.getElementById("mx-lider").value = liderStr;
 
+  const cuerpoFinal = (state.matrix.cuerpoAcademico || state.docente.cuerpoAcademico || "").trim();
+  const cuerpoInput = document.getElementById("mx-cuerpo-academico");
+  if (cuerpoInput && !cuerpoInput.value && cuerpoFinal) {
+    cuerpoInput.value = cuerpoFinal;
+  }
+
   const notesEntries = Object.entries(state.nodeNotes).filter(([, v]) => (v || "").trim().length > 0);
   const banner = document.getElementById("imported-notes-banner");
   if (notesEntries.length > 0) {
@@ -578,6 +808,8 @@ function syncMatrixPreview() {
   }
 
   document.getElementById("prev-docente").textContent = state.docente.nombre || "Docente Participante";
+  document.getElementById("prev-grupo").textContent = getActiveGroup();
+  document.getElementById("prev-cuerpo").textContent = cuerpoFinal || "No especificado";
   document.getElementById("prev-lider").textContent = liderStr;
   document.getElementById("prev-aliada").textContent = state.matrix.aliada
     ? `${state.matrix.aliada} (${state.matrix.aporteAliada || "Sin especificar aporte"})` : "—";
@@ -588,6 +820,16 @@ function syncMatrixPreview() {
   document.getElementById("prev-kpi1").textContent = state.matrix.kpi1 || "—";
   document.getElementById("prev-kpi2").textContent = state.matrix.kpi2 || "—";
   document.getElementById("prev-arraigo").textContent = state.matrix.arraigo || "—";
+
+  const riskRow = document.getElementById("prev-risk-row");
+  if ((state.matrix.riesgoDesc || "").trim().length > 0) {
+    riskRow.classList.remove("hidden");
+    const nivelTxt = state.matrix.riesgoNivel ? ` [${state.matrix.riesgoNivel}]` : "";
+    const mitTxt = state.matrix.riesgoMitigacion ? ` · Mitigación: ${state.matrix.riesgoMitigacion}` : "";
+    document.getElementById("prev-riesgo").textContent = `${state.matrix.riesgoDesc}${nivelTxt}${mitTxt}`;
+  } else {
+    riskRow.classList.add("hidden");
+  }
 
   const c1 = state.matrix.comunidad.trim().length >= 3 && state.matrix.actor.trim().length >= 3 && state.matrix.problema.trim().length >= 15;
   const c2 = state.matrix.aliada !== "" && state.matrix.aporteAliada.trim().length >= 8;
@@ -614,7 +856,7 @@ function syncMatrixPreview() {
     if (!c4) pendientes.push("Título del proyecto y estrategia de arraigo");
     hintEl.textContent = `Falta completar (${100 - pct}% restante): ${pendientes.join("; ")}.`;
   } else {
-    hintEl.textContent = "¡Matriz completa al 100%! Ya puedes descargar tu PDF con guía de aplicación.";
+    hintEl.textContent = "¡Matriz completa al 100%! Ya puedes descargar tu PDF o continuar al Foro.";
   }
 
   const recsList = document.getElementById("prev-recommendations");
@@ -626,17 +868,226 @@ function syncMatrixPreview() {
   document.getElementById("btn-download-matrix").disabled = !ready;
   document.getElementById("btn-to-mod4").disabled = !ready;
   if (ready) {
-    document.getElementById("btn-to-mod4").textContent = "Continuar a la Auditoría Formativa →";
+    document.getElementById("btn-to-mod4").textContent = `Continuar al Foro (${getActiveGroup()}) →`;
   }
 }
 
 function toggleCheck(id, ok) {
   const el = document.getElementById(id);
+  if (!el) return;
   if (ok) el.classList.add("ok");
   else el.classList.remove("ok");
 }
 
-// Helper que renderiza el clon en un contenedor visible en pantalla (detrás de un telón blanco) para evitar PDFs en blanco
+// ==================== MÓDULO 4 (FORO EXCLUSIVO POR GRUPO) ====================
+function initForumModule() {
+  const goalEl = document.getElementById("forum-goal");
+  const pitchEl = document.getElementById("forum-pitch");
+  const altAreaEl = document.getElementById("forum-alt-area");
+  const filterEl = document.getElementById("forum-filter-area");
+
+  goalEl.value = state.forum.goal || "Contacto con el área aliada elegida";
+  pitchEl.value = state.forum.pitch || "";
+  altAreaEl.value = state.forum.altArea || "";
+
+  document.getElementById("btn-publish-forum").addEventListener("click", () => {
+    const msgEl = document.getElementById("forum-msg");
+    const pitch = pitchEl.value.trim();
+    const goal = goalEl.value;
+    const altArea = altAreaEl.value;
+    const grupo = getActiveGroup();
+
+    if (pitch.length < 15) {
+      msgEl.style.color = "#B91C1C";
+      msgEl.textContent = "Escribe una breve presentación de tu propuesta (mínimo 15 caracteres) para compartirla con tu grupo.";
+      return;
+    }
+
+    state.forum.goal = goal;
+    state.forum.pitch = pitch;
+    state.forum.altArea = altArea;
+    state.forum.published = true;
+
+    if (altArea) {
+      state.matrix.aliada = altArea.replace("Cambiar / Sumar: ", "");
+    }
+
+    const carreraDoc = state.docente.carrera === "Otra"
+      ? state.docente.otraCarrera
+      : state.docente.carrera;
+
+    const postId = `post-${grupo.replace(/\s+/g, "")}-${(state.docente.correo || state.docente.nombre || Date.now()).trim().toLowerCase()}`;
+    const existingList = state.forum.postsByGroup[grupo] || [];
+    const prevComments = (existingList.find(p => p.id === postId) || {}).comments || [];
+
+    const myPost = {
+      id: postId,
+      grupo: grupo,
+      autor: state.docente.nombre || "Docente Participante",
+      cuerpoAcademico: state.matrix.cuerpoAcademico || state.docente.cuerpoAcademico || "Cuerpo académico no especificado",
+      carrera: carreraDoc || "Programa educativo",
+      asignatura: state.docente.asignatura || "Asignatura",
+      aliada: state.matrix.aliada || "Por definir",
+      titulo: state.matrix.titulo || "Proyecto Integrador",
+      objetivo: goal,
+      mensaje: pitch,
+      fecha: `Publicado hoy · ${grupo}`,
+      isUser: true,
+      comments: prevComments
+    };
+
+    const otherPosts = existingList.filter(p => p.id !== postId);
+    state.forum.postsByGroup[grupo] = [myPost, ...otherPosts];
+
+    saveState();
+    syncToGoogleSheet("foro_propuesta_publicada");
+    sendForumRecordToCloud({
+      tipo: "foro_post",
+      grupo: grupo,
+      post_id: postId,
+      autor: myPost.autor,
+      cuerpo_academico: myPost.cuerpoAcademico,
+      carrera: myPost.carrera,
+      asignatura: myPost.asignatura,
+      aliada: myPost.aliada,
+      titulo: myPost.titulo,
+      objetivo: myPost.objetivo,
+      mensaje: myPost.mensaje
+    });
+
+    msgEl.style.color = "#15803D";
+    msgEl.textContent = `✓ Tu propuesta se publicó exclusivamente en el tablero de ${grupo}.`;
+    syncForumView();
+  });
+
+  filterEl.addEventListener("change", renderForumPosts);
+
+  const refreshBtn = document.getElementById("btn-refresh-forum");
+  if (refreshBtn) {
+    refreshBtn.addEventListener("click", () => {
+      refreshBtn.textContent = "Cargando...";
+      fetchGroupForumPosts().finally(() => {
+        refreshBtn.textContent = "Actualizar";
+      });
+    });
+  }
+
+  document.getElementById("btn-to-mod5").addEventListener("click", () => {
+    switchModule("mod5");
+  });
+
+  syncForumView();
+}
+
+function syncForumView() {
+  const grupo = getActiveGroup();
+  const carreraDoc = state.docente.carrera === "Otra"
+    ? state.docente.otraCarrera
+    : state.docente.carrera;
+
+  document.getElementById("m4-group-chip").textContent = `Espacio exclusivo: ${grupo}`;
+  document.getElementById("forum-group-inline").textContent = grupo;
+  document.getElementById("forum-board-group-label").textContent = grupo;
+  document.getElementById("forum-prev-grupo").textContent = grupo;
+  document.getElementById("forum-prev-titulo").textContent = state.matrix.titulo || "Sin título definido";
+  document.getElementById("forum-prev-lider").textContent = `${carreraDoc || "—"} (${state.docente.asignatura || "—"})`;
+  document.getElementById("forum-prev-aliada").textContent = state.matrix.aliada || "—";
+
+  const statusChip = document.getElementById("m4-forum-status");
+  const nextBtn = document.getElementById("btn-to-mod5");
+
+  if (state.forum.published) {
+    statusChip.textContent = `Estado: ✓ Publicado en ${grupo}`;
+    nextBtn.disabled = false;
+    nextBtn.textContent = "Continuar a la Auditoría Formativa →";
+  } else {
+    statusChip.textContent = "Estado: Propuesta pendiente de publicar";
+    nextBtn.disabled = true;
+  }
+
+  renderForumPosts();
+  fetchGroupForumPosts();
+}
+
+function renderForumPosts() {
+  const container = document.getElementById("forum-feed-list");
+  if (!container) return;
+  const grupo = getActiveGroup();
+  const filter = document.getElementById("forum-filter-area").value;
+  const groupPosts = (state.forum.postsByGroup[grupo] || []).filter(p => (p.grupo || grupo) === grupo);
+
+  const filtered = groupPosts.filter(p => {
+    if (filter === "ALL") return true;
+    return (p.carrera || "").includes(filter) || (p.aliada || "").includes(filter);
+  });
+
+  if (filtered.length === 0) {
+    container.innerHTML = `<p class="small-text muted">No hay propuestas registradas en ${escapeHtml(grupo)} bajo el filtro "${escapeHtml(filter)}". Cambia el filtro o publica la tuya.</p>`;
+    return;
+  }
+
+  container.innerHTML = "";
+  filtered.forEach(post => {
+    const div = document.createElement("div");
+    div.className = "forum-post" + (post.isUser ? " own-post" : "");
+
+    const commentsHtml = (post.comments || []).map(c =>
+      `<div class="forum-comment-item"><strong>${escapeHtml(c.autor)}:</strong> ${escapeHtml(c.texto)}</div>`
+    ).join("");
+
+    div.innerHTML = `
+      <div class="forum-post-header">
+        <div>
+          <strong>${escapeHtml(post.titulo)}</strong>
+          <div class="small-text muted">${escapeHtml(post.autor)} · ${escapeHtml(post.carrera)} (${escapeHtml(post.asignatura)})</div>
+          <div class="small-text muted"><em>Cuerpo Académico:</em> ${escapeHtml(post.cuerpoAcademico || "No especificado")}</div>
+        </div>
+        <span class="forum-tag ${post.isUser ? "guinda" : ""}">${escapeHtml(post.objetivo)}</span>
+      </div>
+      <p class="small-text" style="margin:6px 0;">${escapeHtml(post.mensaje)}</p>
+      <div class="small-text" style="color:#1B396A; font-weight:600;">Área con la que busca articularse: ${escapeHtml(post.aliada)}</div>
+      <div class="forum-comments">
+        ${commentsHtml}
+        <div style="display:flex; gap:6px; margin-top:6px;">
+          <input type="text" class="forum-reply-input" placeholder="Escribir contacto, sugerencia o ajuste de área en ${escapeHtml(grupo)}..." style="flex:1; padding:6px 8px; font-size:0.84rem;" />
+          <button type="button" class="btn-secondary btn-sm forum-reply-btn">Responder</button>
+        </div>
+      </div>
+    `;
+
+    const replyBtn = div.querySelector(".forum-reply-btn");
+    const replyInput = div.querySelector(".forum-reply-input");
+    replyBtn.addEventListener("click", () => {
+      const txt = replyInput.value.trim();
+      if (!txt) return;
+      const authorName = `${state.docente.nombre || "Docente"} (${state.docente.carrera || "ITSAO"})`;
+      post.comments = post.comments || [];
+      post.comments.push({ autor: authorName, texto: txt });
+      saveState();
+      syncToGoogleSheet("foro_comentario");
+      sendForumRecordToCloud({
+        tipo: "foro_comment",
+        grupo: grupo,
+        post_id: post.id,
+        autor: authorName,
+        mensaje: txt
+      });
+      renderForumPosts();
+    });
+
+    container.appendChild(div);
+  });
+}
+
+function escapeHtml(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+// ==================== GENERACIÓN SEGURA DE PDFs ====================
 function renderElementToPdf(sourceElement, pdfOptions) {
   const overlay = document.createElement("div");
   overlay.style.position = "fixed";
@@ -665,7 +1116,6 @@ function renderElementToPdf(sourceElement, pdfOptions) {
     });
 }
 
-// Generación segura de PDF para Matriz desde cualquier módulo
 function downloadMatrixPDF() {
   syncMatrixPreview();
   const source = document.getElementById("pdf-matrix-template");
@@ -676,28 +1126,27 @@ function downloadMatrixPDF() {
 
   renderElementToPdf(clone, {
     margin: 10,
-    filename: "Matriz_Transversalidad_y_Guia.pdf",
+    filename: `Matriz_Transversalidad_${getActiveGroup().replace(/\s+/g, "_")}.pdf`,
     image: { type: "jpeg", quality: 0.98 },
     html2canvas: { scale: 2, useCORS: true, scrollY: 0 },
     jsPDF: { unit: "mm", format: "letter", orientation: "portrait" }
   });
 }
 
-// Generación segura de Reconocimiento en formato HORIZONTAL (landscape) sin recorte
 function downloadCertificatePDF() {
   checkFinalCertification();
   const source = document.getElementById("pdf-cert-template");
 
   renderElementToPdf(source, {
     margin: 8,
-    filename: "Reconocimiento_Participacion_Docente.pdf",
+    filename: `Certificado_Participacion_${getActiveGroup().replace(/\s+/g, "_")}.pdf`,
     image: { type: "jpeg", quality: 0.98 },
     html2canvas: { scale: 2, useCORS: true, scrollY: 0 },
     jsPDF: { unit: "mm", format: "letter", orientation: "landscape" }
   });
 }
 
-// ==================== MÓDULO 4 (AUDITORÍA) ====================
+// ==================== MÓDULO 5 (AUDITORÍA) ====================
 function initQuizModule() {
   const container = document.getElementById("quiz-container");
   container.innerHTML = "";
@@ -707,7 +1156,6 @@ function initQuizModule() {
     card.innerHTML = `<h4>${item.title}</h4><p class="small-text">${item.question}</p><div class="quiz-options"></div><div class="quiz-fb" id="fb-${item.id}"></div>`;
     const optsWrap = card.querySelector(".quiz-options");
 
-    // Rotación determinística para variar la posición de la opción correcta
     const rotated = item.options.map((o, i) => item.options[(i + idx) % item.options.length]);
 
     rotated.forEach(opt => {
@@ -738,12 +1186,12 @@ function initQuizModule() {
     container.appendChild(card);
   });
 
-  document.getElementById("btn-to-mod5").addEventListener("click", () => {
+  document.getElementById("btn-to-mod6").addEventListener("click", () => {
     syncToGoogleSheet("auditoria_completada");
-    switchModule("mod5");
+    switchModule("mod6");
   });
 
-  document.getElementById("btn-mod4-matrix-pdf").addEventListener("click", () => {
+  document.getElementById("btn-mod5-matrix-pdf").addEventListener("click", () => {
     downloadMatrixPDF();
   });
 
@@ -753,50 +1201,84 @@ function initQuizModule() {
 function updateQuizStatus() {
   const solved = Object.keys(state.quizSolved).length;
   const total = QUIZ_CASES.length;
-  document.getElementById("m4-score").textContent = `Aciertos: ${solved} / ${total} casos`;
+  document.getElementById("m5-score").textContent = `Aciertos: ${solved} / ${total} casos`;
 
   const summaryPanel = document.getElementById("audit-summary-panel");
   const fbText = document.getElementById("audit-feedback-text");
 
   if (solved >= 5) {
     summaryPanel.classList.remove("hidden");
-    fbText.textContent = `Has obtenido ${solved} de ${total} aciertos (${Math.round((solved / total) * 100)}%). Tu criterio socio-tecnológico muestra dominio sólido en apropiación local, transversalidad curricular y medición de impacto. Avanza al cierre para descargar tus plantillas Word y tu reconocimiento.`;
+    fbText.textContent = `Has obtenido ${solved} de ${total} aciertos (${Math.round((solved / total) * 100)}%). Tu criterio socio-tecnológico muestra dominio sólido en apropiación local, transversalidad curricular y medición de impacto. Avanza al cierre para revisar el puente hacia los estudiantes, tu retroalimentación personalizada y tus descargas.`;
   } else {
     summaryPanel.classList.add("hidden");
   }
 }
 
-// ==================== MÓDULO 5 (RECONOCIMIENTO Y PLANTILLAS WORD) ====================
+// ==================== MÓDULO 6 (CIERRE, RETROALIMENTACIÓN PERSONALIZADA, PLANTILLAS Y CERTIFICADO) ====================
+function buildPersonalizedFeedback() {
+  const box = document.getElementById("personalized-final-feedback");
+  if (!box) return;
+
+  const nombre = state.docente.nombre || "Docente Participante";
+  const grupo = getActiveGroup();
+  const carrera = state.docente.carrera === "Otra" ? state.docente.otraCarrera : state.docente.carrera;
+  const cuerpo = (state.matrix.cuerpoAcademico || state.docente.cuerpoAcademico || "").trim();
+  const nodosCount = Object.values(state.nodeNotes).filter(t => (t || "").trim().length >= 40).length;
+  const quizCount = Object.keys(state.quizSolved).length;
+  const hasRisk = (state.matrix.riesgoDesc || "").trim().length > 0;
+
+  box.innerHTML = `
+    <p class="small-text" style="margin-bottom:8px;">
+      <strong>Estimado/a ${escapeHtml(nombre)}</strong> (${escapeHtml(grupo)} · ${escapeHtml(carrera || "Docente")} · ${escapeHtml(state.docente.asignatura || "Asignatura")}):
+    </p>
+    <p class="small-text" style="margin-bottom:8px;">
+      Durante tu recorrido por el <strong>Laboratorio de Proyectos</strong>, documentaste <strong>${nodosCount} misiones territoriales</strong> en Acatlán de Osorio, calibraste con éxito los <strong>3 escenarios de equilibrio socio-tecnológico</strong> y estructuraste la propuesta <strong>"${escapeHtml(state.matrix.titulo || "Proyecto Integrador")}"</strong> dirigida a <strong>${escapeHtml(state.matrix.actor || "la comunidad")}</strong> en <strong>${escapeHtml(state.matrix.comunidad || "la Mixteca Poblana")}</strong>, articulando sinergia con <strong>${escapeHtml(state.matrix.aliada || "otra carrera")}</strong>.
+    </p>
+    <p class="small-text" style="margin-bottom:8px;">
+      ${cuerpo ? `• <strong>Articulación con investigación:</strong> Al integrar el Cuerpo Académico <em>${escapeHtml(cuerpo)}</em>${hasRisk ? " y añadir tu matriz preventiva de riesgos" : ""}, tu propuesta cuenta con bases sólidas para trascender el semestre hacia producción académica aplicada.` : `• <strong>Proyección académica:</strong> Te sugerimos presentar esta matriz en tu próxima reunión de Academia para formalizar la rúbrica compartida con el docente aliado de tu grupo.`}
+    </p>
+    <p class="small-text" style="margin-bottom:0;">
+      • <strong>Criterio de implementación:</strong> En el Foro del <strong>${escapeHtml(grupo)}</strong> compartiste tu propuesta bajo el enfoque de <em>"${escapeHtml(state.forum.goal)}"</em> y alcanzaste <strong>${quizCount} de 6 aciertos (${Math.round((quizCount / 6) * 100)}%)</strong> en la Auditoría de Viabilidad, demostrando preparación integral para guiar a tus estudiantes desde la línea base inicial hasta el arraigo profesional regional.
+    </p>
+  `;
+}
+
 function checkFinalCertification() {
-  const r0 = state.docente.nombre.trim().length > 2 && state.docente.carrera !== "";
+  const r0 = state.docente.nombre.trim().length > 2 && state.docente.grupo !== "" && state.docente.carrera !== "";
   const r1 = Object.values(state.nodeNotes).filter(t => (t || "").trim().length >= 40).length >= 3;
   const r2 = Object.keys(state.simSolvedCases).length >= 3;
-  const r3 = !document.getElementById("btn-to-mod4").disabled;
-  const r4 = Object.keys(state.quizSolved).length >= 5;
+  const r3 = isMatrixReady();
+  const r4 = !!state.forum.published;
+  const r5 = Object.keys(state.quizSolved).length >= 5;
 
   toggleCheck("req-mod0", r0);
   toggleCheck("req-mod1", r1);
   toggleCheck("req-mod2", r2);
   toggleCheck("req-mod3", r3);
   toggleCheck("req-mod4", r4);
+  toggleCheck("req-mod5", r5);
 
-  const allOk = r0 && r1 && r2 && r3 && r4;
-  const statusChip = document.getElementById("m5-status");
+  buildPersonalizedFeedback();
+
+  const allOk = r0 && r1 && r2 && r3 && r4 && r5;
+  const statusChip = document.getElementById("m6-status");
   const unlockedBox = document.getElementById("cert-unlocked-box");
 
   if (allOk) {
     statusChip.textContent = "Estado: ✓ Acreditado al 100%";
     unlockedBox.classList.remove("hidden");
 
+    const grupoDoc = getActiveGroup();
     const carreraDoc = state.docente.carrera === "Otra"
       ? state.docente.otraCarrera
       : state.docente.carrera;
+    const cuerpoDoc = (state.matrix.cuerpoAcademico || state.docente.cuerpoAcademico || "").trim();
 
     document.getElementById("final-doc-name").textContent = state.docente.nombre;
     document.getElementById("cert-nombre").textContent = state.docente.nombre;
-    document.getElementById("cert-carrera").textContent = `${carreraDoc} · ${state.docente.asignatura}`;
+    document.getElementById("cert-carrera").textContent = `${grupoDoc} · ${carreraDoc} · ${state.docente.asignatura}${cuerpoDoc ? ` · ${cuerpoDoc}` : ""}`;
     document.getElementById("cert-proyecto").textContent = state.matrix.titulo;
-    document.getElementById("cert-folio").textContent = `Folio: LAB-2026-${Math.abs(hashCode(state.docente.nombre)).toString().slice(0, 4)}`;
+    document.getElementById("cert-folio").textContent = `Folio: LAB-2026-${grupoDoc.replace(/\s+/g, "")}-${Math.abs(hashCode(state.docente.nombre)).toString().slice(0, 4)}`;
     document.getElementById("cert-fecha").textContent = `Emisión: ${new Date().toLocaleDateString("es-MX")}`;
   } else {
     statusChip.textContent = "Estado: Actividades pendientes";
@@ -814,7 +1296,7 @@ function hashCode(str) {
 }
 
 document.getElementById("btn-final-cert-pdf").addEventListener("click", () => {
-  syncToGoogleSheet("descarga_reconocimiento");
+  syncToGoogleSheet("descarga_certificado");
   downloadCertificatePDF();
 });
 
@@ -822,10 +1304,10 @@ document.getElementById("btn-final-matrix-pdf").addEventListener("click", () => 
   downloadMatrixPDF();
 });
 
-// Descarga directa de plantillas diseñadas para Microsoft Word (.doc)
 window.downloadWordTemplate = function(tipo) {
   let filename = "Plantilla_Docente.doc";
   let bodyHtml = "";
+  const cuerpoStr = state.matrix.cuerpoAcademico || state.docente.cuerpoAcademico || "No especificado";
 
   if (tipo === "lineabase") {
     filename = "Plantilla_1_Ficha_Linea_Base_Comunitaria.doc";
@@ -837,6 +1319,7 @@ window.downloadWordTemplate = function(tipo) {
       <p style="font-size:10.5pt;color:#334155;"><strong>Instrucciones:</strong> Completen esta ficha durante las semanas 1 a 3 en conjunto con el actor social o productivo receptor antes de construir cualquier prototipo.</p>
       <table border="1" cellspacing="0" cellpadding="8" style="width:100%;border-collapse:collapse;font-size:10.5pt;">
         <tr><td style="width:35%;background:#F1F5F9;font-weight:bold;color:#1B396A;">Proyecto Integrador:</td><td>${state.matrix.titulo || ""}</td></tr>
+        <tr><td style="background:#F1F5F9;font-weight:bold;color:#1B396A;">Cuerpo Académico:</td><td>${cuerpoStr}</td></tr>
         <tr><td style="background:#F1F5F9;font-weight:bold;color:#1B396A;">Carreras y Asignaturas Articuladas:</td><td>${state.docente.carrera || ""} / ${state.matrix.aliada || ""}</td></tr>
         <tr><td style="background:#F1F5F9;font-weight:bold;color:#1B396A;">Comunidad y Actor Receptor:</td><td>${state.matrix.comunidad || ""} — ${state.matrix.actor || ""}</td></tr>
         <tr><td style="background:#F1F5F9;font-weight:bold;color:#1B396A;">Integrantes del Equipo:</td><td><br/><br/></td></tr>
@@ -854,7 +1337,7 @@ window.downloadWordTemplate = function(tipo) {
       </div>
       <p style="text-align:right;font-size:10.5pt;">Acatlán de Osorio, Puebla, a ____ de ______________ de 2026.</p>
       <p style="font-size:11pt;line-height:1.6;">
-        Por medio de la presente, el equipo estudiantil de las carreras de <strong>${state.docente.carrera || "____________________"}</strong> y <strong>${state.matrix.aliada || "____________________"}</strong> formaliza el acuerdo de colaboración con <strong>${state.matrix.actor || "______________________________"}</strong>, ubicado en <strong>${state.matrix.comunidad || "____________________"}</strong>, para el desarrollo del proyecto titulado:
+        Por medio de la presente, el equipo estudiantil de las carreras de <strong>${state.docente.carrera || "____________________"}</strong> y <strong>${state.matrix.aliada || "____________________"}</strong> (Cuerpo Académico: <strong>${cuerpoStr}</strong>) formaliza el acuerdo de colaboración con <strong>${state.matrix.actor || "______________________________"}</strong>, ubicado en <strong>${state.matrix.comunidad || "____________________"}</strong>, para el desarrollo del proyecto titulado:
       </p>
       <div style="background:#EFF6FF;border-left:4px solid #1B396A;padding:10px 14px;font-weight:bold;color:#1B396A;margin:12px 0;">
         "${state.matrix.titulo || "Título del Proyecto Integrador"}"
@@ -948,29 +1431,33 @@ window.downloadWordTemplate = function(tipo) {
 
 function updateGlobalProgress() {
   let pct = 0;
-  if (state.docente.nombre && state.docente.carrera) {
+  if (state.docente.nombre && state.docente.grupo && state.docente.carrera) {
     pct += 15;
     document.getElementById("nav-mod0").classList.add("done");
   }
   if (Object.values(state.nodeNotes).filter(t => (t || "").trim().length >= 40).length >= 3) {
-    pct += 25;
+    pct += 20;
     document.getElementById("nav-mod1").classList.add("done");
   }
   if (Object.keys(state.simSolvedCases).length >= 3) {
     pct += 20;
     document.getElementById("nav-mod2").classList.add("done");
   }
-  if (!document.getElementById("btn-to-mod4").disabled) {
-    pct += 25;
+  if (isMatrixReady()) {
+    pct += 20;
     document.getElementById("nav-mod3").classList.add("done");
+  }
+  if (state.forum.published) {
+    pct += 10;
+    document.getElementById("nav-mod4").classList.add("done");
   }
   if (Object.keys(state.quizSolved).length >= 5) {
     pct += 15;
-    document.getElementById("nav-mod4").classList.add("done");
     document.getElementById("nav-mod5").classList.add("done");
+    document.getElementById("nav-mod6").classList.add("done");
   }
 
-  ["welcome", "mod0", "mod1", "mod2", "mod3", "mod4", "mod5"].forEach(id => {
+  ["welcome", "mod0", "mod1", "mod2", "mod3", "mod4", "mod5", "mod6"].forEach(id => {
     const navBtn = document.getElementById(`nav-${id}`);
     if (!navBtn) return;
     if (isModuleUnlocked(id)) {
@@ -990,5 +1477,6 @@ loadDocenteForm();
 initPlazaModule();
 initSimulator();
 initMatrixModule();
+initForumModule();
 initQuizModule();
 updateGlobalProgress();
