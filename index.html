@@ -7,9 +7,145 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=plaza" />
+  <link rel="stylesheet" href="styles.css?v=plaza2" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <style>
+    .forum-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 900px) {
+      .forum-grid { grid-template-columns: 1fr; }
+    }
+    .forum-post {
+      border: 1px solid #CBD5E1;
+      border-left: 4px solid var(--tecnm-azul, #1B396A);
+      border-radius: 10px;
+      padding: 14px 16px;
+      background: #FFFFFF;
+      margin-bottom: 12px;
+    }
+    .forum-post.own-post {
+      border-left-color: var(--tecnm-guinda, #802434);
+      background: #FFFDFD;
+    }
+    .forum-post-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .forum-tag {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #EFF6FF;
+      color: #1B396A;
+    }
+    .forum-tag.guinda {
+      background: #FEF2F4;
+      color: #802434;
+    }
+    .forum-comments {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed #CBD5E1;
+      font-size: 0.86rem;
+    }
+    .forum-comment-item {
+      background: #F8FAFC;
+      padding: 8px 10px;
+      border-radius: 6px;
+      margin-bottom: 6px;
+    }
+    .horizon-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+    @media (max-width: 900px) {
+      .horizon-grid { grid-template-columns: 1fr; }
+    }
+    .horizon-card {
+      border: 1px solid #CBD5E1;
+      border-top: 4px solid #1B396A;
+      border-radius: 10px;
+      padding: 16px;
+      background: #F8FAFC;
+    }
+    .horizon-card.year1 { border-top-color: #802434; }
+    .horizon-card.year2 { border-top-color: #15803D; }
+    .horizon-card h4 { margin: 4px 0 10px; color: #1E293B; }
+    .horizon-card ul { padding-left: 18px; margin: 0; font-size: 0.88rem; color: #334155; }
+    .horizon-card li { margin-bottom: 6px; }
+    .risk-optional-box {
+      border: 1px dashed #1B396A;
+      background: #F8FAFC;
+      border-radius: 8px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+    .thanks-visual-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 20px;
+      align-items: center;
+      text-align: left;
+    }
+    @media (max-width: 820px) {
+      .thanks-visual-grid { grid-template-columns: 1fr; text-align: center; }
+    }
+    .thanks-photo-wrap {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 2px solid rgba(255,255,255,0.28);
+      box-shadow: 0 10px 24px rgba(0,0,0,0.22);
+    }
+    .thanks-photo-wrap img {
+      width: 100%;
+      height: 210px;
+      object-fit: cover;
+      display: block;
+    }
+    .thanks-photo-badge {
+      position: absolute;
+      bottom: 8px;
+      left: 8px;
+      right: 8px;
+      background: rgba(27, 57, 106, 0.88);
+      color: #fff;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 6px;
+    }
+    .feedback-personal-box {
+      background: linear-gradient(135deg, #EFF6FF 0%, #FFFBEB 100%);
+      border: 1px solid #BFDBFE;
+      border-left: 5px solid #1B396A;
+      border-radius: 10px;
+      padding: 18px 20px;
+    }
+    .group-pill-badge {
+      display: inline-block;
+      background: #802434;
+      color: #fff;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-left: 8px;
+      vertical-align: middle;
+    }
+  </style>
 </head>
 <body>
   <header class="topbar">
@@ -17,7 +153,7 @@
       <div class="brand" id="brand-home" style="cursor:pointer;" title="Ir a la página de bienvenida">
         <div class="brand-badge">Formación Docente</div>
         <div>
-          <h1>Laboratorio de Proyectos</h1>
+          <h1>Laboratorio de Proyectos <span id="topbar-group-badge" class="group-pill-badge hidden"></span></h1>
           <span class="subtitle">Transversalidad e Impacto Comunitario</span>
         </div>
       </div>
@@ -29,26 +165,30 @@
         </button>
         <button type="button" class="step-btn" data-target="mod0" id="nav-mod0">
           <span class="step-num">0</span>
-          <span class="step-label">Encuadre<small>10 min</small></span>
+          <span class="step-label">Encuadre<small>Registro</small></span>
         </button>
         <button type="button" class="step-btn locked" data-target="mod1" id="nav-mod1">
           <span class="step-num">1</span>
-          <span class="step-label">La plaza<small>25 min</small></span>
+          <span class="step-label">La plaza<small>Territorio</small></span>
         </button>
         <button type="button" class="step-btn locked" data-target="mod2" id="nav-mod2">
           <span class="step-num">2</span>
-          <span class="step-label">Simulador<small>30 min</small></span>
+          <span class="step-label">Simulador<small>Equilibrio</small></span>
         </button>
         <button type="button" class="step-btn locked" data-target="mod3" id="nav-mod3">
           <span class="step-num">3</span>
-          <span class="step-label">Matriz<small>40 min</small></span>
+          <span class="step-label">Matriz<small>Proyecto</small></span>
         </button>
         <button type="button" class="step-btn locked" data-target="mod4" id="nav-mod4">
           <span class="step-num">4</span>
-          <span class="step-label">Auditoría<small>15 min</small></span>
+          <span class="step-label">Foro<small>Red</small></span>
         </button>
         <button type="button" class="step-btn locked" data-target="mod5" id="nav-mod5">
           <span class="step-num">5</span>
+          <span class="step-label">Auditoría<small>Filtro</small></span>
+        </button>
+        <button type="button" class="step-btn locked" data-target="mod6" id="nav-mod6">
+          <span class="step-num">6</span>
           <span class="step-label">Cierre<small>Recursos</small></span>
         </button>
       </nav>
@@ -64,7 +204,7 @@
   </header>
 
   <main class="container">
-   <!-- ==================== PÁGINA DE BIENVENIDA ==================== -->
+    <!-- ==================== PÁGINA DE BIENVENIDA ==================== -->
     <section class="module active visible" id="welcome">
       <div class="welcome-card">
         <div class="welcome-grid">
@@ -76,8 +216,8 @@
             </p>
             <ul class="welcome-highlights">
               <li><strong>Enfoque Humanista (TecNM 2024):</strong> Ciencia, ingeniería y gestión al servicio de la justicia social y la economía local.</li>
-              <li><strong>Aprendizaje Activo:</strong> Exploración y misiones en la plaza de Acatlán, simulador de equilibrio comunitario y diseño guiado de matriz.</li>
-              <li><strong>Productos Tangibles:</strong> Al concluir obtendrás tu Matriz con Guía de Aplicación en Aula, plantillas editables en Word y tu Reconocimiento de Participación.</li>
+              <li><strong>Aprendizaje Activo:</strong> Exploración y misiones en la plaza de Acatlán, simulador de equilibrio comunitario, diseño guiado de matriz y foro colaborativo exclusivo por grupo.</li>
+              <li><strong>Productos Tangibles:</strong> Al concluir obtendrás tu Matriz con Guía de Aplicación en Aula, ruta de seguimiento semestral y multianual, plantillas editables en Word y tu Reconocimiento de Participación.</li>
             </ul>
             <div class="welcome-actions">
               <button type="button" class="btn-primary btn-lg" id="btn-start-course">Comenzar el Curso &rarr;</button>
@@ -98,7 +238,7 @@
       </div>
     </section>
 
-    <!-- ==================== MÓDULO 0: ENCUADRE (SOLO REGISTRO) ==================== -->
+    <!-- ==================== MÓDULO 0: ENCUADRE (REGISTRO) ==================== -->
     <section class="module" id="mod0">
       <div class="hero-card">
         <div class="hero-tag">Módulo 0 · Encuadre y Registro (10 minutos)</div>
@@ -124,6 +264,14 @@
             <input type="email" id="doc-correo" placeholder="Ej. laura.mendez@itsao.edu.mx" />
           </label>
           <label>
+            <span>Grupo asignado en el curso (determina tu espacio de Foro) *</span>
+            <select id="doc-grupo">
+              <option value="">Selecciona tu grupo...</option>
+              <option value="Grupo 1">Grupo 1</option>
+              <option value="Grupo 2">Grupo 2</option>
+            </select>
+          </label>
+          <label>
             <span>Carrera / Academia base *</span>
             <select id="doc-carrera">
               <option value="">Selecciona tu programa educativo...</option>
@@ -140,6 +288,10 @@
           <label id="wrap-otra-carrera" class="hidden">
             <span>Especifica el nombre de tu carrera o departamento *</span>
             <input type="text" id="doc-otra-carrera" placeholder="Ej. Ciencias Básicas / Ingeniería Mecatrónica" />
+          </label>
+          <label>
+            <span>Cuerpo académico al que pertenece</span>
+            <input type="text" id="doc-cuerpo-academico" placeholder="Ej. CA-ITSAO-01 Innovación y Desarrollo Regional (o 'En formación / Ninguno')" />
           </label>
           <label>
             <span>Asignatura(s) que imparte este semestre *</span>
@@ -162,7 +314,7 @@
     <section class="module" id="mod1">
       <div class="module-header">
         <div>
-          <span class="badge-guinda">Módulo 1 · Duración estimada: 25 minutos</span>
+          <span class="badge-guinda">Módulo 1 · Duración estimada: 20 minutos</span>
           <h2>Territorio Vivo: El Reto del Arraigo en la Mixteca Poblana</h2>
         </div>
         <div class="status-chip" id="m1-counter">0 misiones documentadas · 3 para avanzar</div>
@@ -276,7 +428,7 @@
     <section class="module" id="mod2">
       <div class="module-header">
         <div>
-          <span class="badge-guinda">Módulo 2 · Duración estimada: 30 minutos</span>
+          <span class="badge-guinda">Módulo 2 · Duración estimada: 25 minutos</span>
           <h2>Simulador de Equilibrio: ¿Proyecto de Aula o Motor de Arraigo?</h2>
         </div>
         <div class="status-chip" id="m2-status">Retos resueltos: 0 / 3 escenarios</div>
@@ -428,7 +580,7 @@
     <section class="module" id="mod3">
       <div class="module-header">
         <div>
-          <span class="badge-guinda">Módulo 3 · Duración estimada: 40 minutos</span>
+          <span class="badge-guinda">Módulo 3 · Duración estimada: 35 minutos</span>
           <h2>Arquitecto de la Matriz de Transversalidad Situada</h2>
         </div>
         <div class="status-chip" id="m3-validator-chip">Completitud de Matriz: 0%</div>
@@ -439,14 +591,14 @@
           <span class="sub-tag">Presentación</span>
           <h3>De la intención pedagógica al instrumento planeador</h3>
           <p class="small-text">
-            Este módulo constituye el núcleo creativo del curso (40 minutos). Aquí traducirás tus hallazgos territoriales en una <strong>Matriz de Transversalidad Situada</strong> lista para presentarse ante tu Academia. Un proyecto socio-tecnológico sólido vincula al menos dos programas educativos, define un actor receptor concreto en la Mixteca y establece indicadores cuantitativos verificables.
+            Este módulo constituye el núcleo creativo del curso. Aquí traducirás tus hallazgos territoriales en una <strong>Matriz de Transversalidad Situada</strong> lista para presentarse ante tu Academia y Cuerpo Académico. Un proyecto socio-tecnológico sólido vincula al menos dos programas educativos, define un actor receptor concreto en la Mixteca y establece indicadores cuantitativos verificables.
           </p>
         </div>
         <div class="card">
           <span class="sub-tag">Objetivo de Aprendizaje</span>
           <h3>¿Qué lograrás en este módulo?</h3>
           <p class="small-text">
-            Diseñar una propuesta de proyecto integrador interdisciplinario con indicadores técnicos y socioeconómicos medibles, obteniendo un documento PDF con recomendaciones personalizadas para su ejecución durante el semestre.
+            Diseñar una propuesta de proyecto integrador interdisciplinario con indicadores técnicos y socioeconómicos medibles, incluyendo de manera opcional una <strong>Matriz de Riesgos</strong> para investigación aplicada y obteniendo un documento PDF con recomendaciones personalizadas.
           </p>
         </div>
       </div>
@@ -481,7 +633,11 @@
           <div id="imported-notes-banner" class="info-box hidden"></div>
 
           <fieldset>
-            <legend>A. Diagnóstico Territorial Situado (25%)</legend>
+            <legend>A. Datos Institucionales y Diagnóstico Territorial (25%)</legend>
+            <label>
+              <span>Cuerpo Académico al que pertenece el docente (editable si aplica)</span>
+              <input type="text" id="mx-cuerpo-academico" placeholder="Ej. CA-ITSAO-01 Innovación y Desarrollo Regional" />
+            </label>
             <label>
               <span>Comunidad, junta auxiliar o municipio de la Mixteca *</span>
               <input type="text" id="mx-comunidad" placeholder="Ej. San Bernardo, Acatlán de Osorio, Puebla" />
@@ -543,13 +699,41 @@
               <textarea id="mx-arraigo" rows="2" placeholder="Ej. Creación de 3 residencias profesionales remuneradas y constitución de microempresa juvenil local..."></textarea>
             </label>
           </fieldset>
+
+          <fieldset>
+            <legend>D. Matriz de Riesgos en la Conformación del Proyecto (Opcional · Perfil Investigación)</legend>
+            <div class="risk-optional-box">
+              <p class="small-text muted mb-8">
+                <strong>Espacio opcional para docentes con experiencia en investigación:</strong> Si deseas fortalecer el rigor metodológico de tus actividades, identifica posibles riesgos técnicos, presupuestales, éticos o de vinculación y su estrategia de mitigación.
+              </p>
+              <label>
+                <span>Riesgo principal identificado en la conformación o ejecución (Opcional)</span>
+                <input type="text" id="mx-riesgo-desc" placeholder="Ej. Variabilidad climática en cosecha o retraso en disponibilidad de insumos locales" />
+              </label>
+              <div class="grid-2 mt-8">
+                <label>
+                  <span>Nivel de probabilidad / impacto (Opcional)</span>
+                  <select id="mx-riesgo-nivel">
+                    <option value="">No especificado</option>
+                    <option value="Bajo / Moderado">Bajo / Moderado</option>
+                    <option value="Medio / Significativo">Medio / Significativo</option>
+                    <option value="Alto / Crítico">Alto / Crítico</option>
+                  </select>
+                </label>
+                <label>
+                  <span>Plan de mitigación o contingencia (Opcional)</span>
+                  <input type="text" id="mx-riesgo-mitigacion" placeholder="Ej. Convenio previo con 2 talleres alternos y pruebas con lotes escalonados" />
+                </label>
+              </div>
+            </div>
+          </fieldset>
         </div>
 
         <aside class="card preview-panel">
           <div class="preview-header">
             <div>
               <h3>Avance de la Matriz: <span id="matrix-pct-label" style="color:var(--tecnm-guinda);">0%</span></h3>
-              <small class="muted" id="matrix-missing-hint">Completa los 4 bloques (100%) para habilitar la descarga del PDF.</small>
+              <small class="muted" id="matrix-missing-hint">Completa los bloques obligatorios (100%) para habilitar la descarga del PDF.</small>
             </div>
             <button type="button" class="btn-secondary btn-sm" id="btn-download-matrix" disabled>Descargar PDF</button>
           </div>
@@ -568,10 +752,12 @@
             <div class="pdf-head">
               <strong>CURSO DE FORMACIÓN DOCENTE · LABORATORIO DE PROYECTOS</strong>
               <span>Matriz de Transversalidad Curricular y Guía de Aplicación en Aula</span>
-              <small>Enfoque de Humanismo para la Justicia Social y Desarrollo Regional</small>
+              <small id="prev-grupo-sub">Enfoque de Humanismo para la Justicia Social y Desarrollo Regional</small>
             </div>
             <table class="pdf-table">
               <tr><th>Docente:</th><td id="prev-docente">—</td></tr>
+              <tr><th>Grupo de Trabajo:</th><td id="prev-grupo">—</td></tr>
+              <tr><th>Cuerpo Académico:</th><td id="prev-cuerpo">—</td></tr>
               <tr><th>Carrera / Asignatura Líder:</th><td id="prev-lider">—</td></tr>
               <tr><th>Carrera Aliada:</th><td id="prev-aliada">—</td></tr>
               <tr><th>Comunidad / Actor Receptor:</th><td id="prev-actor">—</td></tr>
@@ -580,6 +766,7 @@
               <tr><th>Indicador Técnico (KPI 1):</th><td id="prev-kpi1">—</td></tr>
               <tr><th>Indicador Socioeconómico (KPI 2):</th><td id="prev-kpi2">—</td></tr>
               <tr><th>Estrategia de Arraigo:</th><td id="prev-arraigo">—</td></tr>
+              <tr id="prev-risk-row" class="hidden"><th>Matriz de Riesgos (Opcional):</th><td id="prev-riesgo">—</td></tr>
             </table>
             <div class="pdf-recs">
               <strong>Recomendaciones Personalizadas para Implementación en Clase:</strong>
@@ -593,18 +780,116 @@
 
       <div class="module-footer">
         <button type="button" class="btn-ghost" data-goto="mod2">&larr; Volver al Simulador</button>
-        <button type="button" class="btn-primary" id="btn-to-mod4" disabled>Alcanza 100% en la Matriz para continuar &rarr;</button>
+        <button type="button" class="btn-primary" id="btn-to-mod4" disabled>Alcanza 100% en la Matriz para continuar al Foro &rarr;</button>
       </div>
     </section>
 
-    <!-- ==================== MÓDULO 4: AUDITORÍA FORMATIVA ==================== -->
+    <!-- ==================== MÓDULO 4: FORO EXCLUSIVO POR GRUPO ==================== -->
     <section class="module" id="mod4">
       <div class="module-header">
         <div>
-          <span class="badge-guinda">Módulo 4 · Duración estimada: 15 minutos</span>
+          <span class="badge-guinda">Módulo 4 · Red Docente Colaborativa (15 minutos)</span>
+          <h2>Foro Interdisciplinario: Presentación y Articulación de Propuestas</h2>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <div class="status-chip" id="m4-group-chip" style="background:#FEF2F4; color:#802434;">Espacio exclusivo: Grupo 1</div>
+          <div class="status-chip" id="m4-forum-status">Estado: Propuesta pendiente de publicar</div>
+        </div>
+      </div>
+
+      <div class="card mb-20">
+        <span class="sub-tag">Espacio Privado de tu Grupo de Trabajo</span>
+        <h3>Comparte tu proyecto, conecta con colegas de tu grupo y fortalece tu propuesta</h3>
+        <p class="small-text">
+          Este tablero muestra <strong>únicamente las propuestas de los integrantes de tu mismo grupo</strong> (<strong id="forum-group-inline">Grupo 1</strong>) para facilitar la conformación de equipos reales entre ustedes. Aquí puedes <strong>establecer contacto directo</strong> con docentes del área con la que deseas colaborar, recibir retroalimentación entre pares para <strong>mejorar tu idea</strong> o explorar alianzas con una <strong>carrera distinta</strong>.
+        </p>
+      </div>
+
+      <div class="forum-grid mb-20">
+        <div class="card form-stack">
+          <h3>Publicar mi Propuesta en el Foro</h3>
+          <p class="small-text muted">Tus datos de la Matriz se precargan automáticamente. Define qué tipo de colaboración buscas en tu grupo:</p>
+
+          <div class="info-box" id="forum-my-summary">
+            <strong>Grupo:</strong> <span id="forum-prev-grupo">—</span><br/>
+            <strong>Proyecto:</strong> <span id="forum-prev-titulo">—</span><br/>
+            <strong>Área líder:</strong> <span id="forum-prev-lider">—</span><br/>
+            <strong>Área buscada inicialmente:</strong> <span id="forum-prev-aliada">—</span>
+          </div>
+
+          <label>
+            <span>¿Qué buscas en el foro con otros docentes de tu grupo? *</span>
+            <select id="forum-goal">
+              <option value="Contacto con el área aliada elegida">Establecer contacto con docentes del área aliada elegida</option>
+              <option value="Retroalimentación para mejorar el proyecto">Recibir sugerencias para mejorar o afinar la idea del proyecto</option>
+              <option value="Explorar alianza con un área diferente">Explorar colaboración con un área diferente a la elegida inicialmente</option>
+              <option value="Articulación entre Cuerpos Académicos">Vincular líneas de investigación entre Cuerpos Académicos</option>
+            </select>
+          </label>
+
+          <label>
+            <span>Presentación de tu propuesta y mensaje para tu grupo *</span>
+            <textarea id="forum-pitch" rows="4" placeholder="Explica brevemente qué problema resuelves, qué perfil de docente o asignatura necesitas sumar y qué ajustes estás abierto a realizar..."></textarea>
+          </label>
+
+          <label>
+            <span>¿Deseas ajustar tu área aliada tras revisar el foro? (Opcional)</span>
+            <select id="forum-alt-area">
+              <option value="">Mantener área aliada original de mi Matriz</option>
+              <option value="Ingeniería Industrial">Cambiar / Sumar: Ingeniería Industrial</option>
+              <option value="Ingeniería Electrónica">Cambiar / Sumar: Ingeniería Electrónica</option>
+              <option value="Ingeniería Informática">Cambiar / Sumar: Ingeniería Informática</option>
+              <option value="Ingeniería Civil">Cambiar / Sumar: Ingeniería Civil</option>
+              <option value="Ingeniería en Industrias Alimentarias">Cambiar / Sumar: Ingeniería en Industrias Alimentarias</option>
+              <option value="Ingeniería en Gestión Empresarial">Cambiar / Sumar: Ingeniería en Gestión Empresarial</option>
+              <option value="Contador Público">Cambiar / Sumar: Contador Público</option>
+              <option value="Ciencias Básicas / Otra Academia">Cambiar / Sumar: Ciencias Básicas / Otra Academia</option>
+            </select>
+          </label>
+
+          <button type="button" class="btn-primary w-100" id="btn-publish-forum">Publicar propuesta en mi Grupo &rarr;</button>
+          <div id="forum-msg" class="small-text" style="font-weight:600;"></div>
+        </div>
+
+        <div class="card">
+          <div class="preview-header mb-12">
+            <div>
+              <h3>Tablero de Proyectos (<span id="forum-board-group-label">Grupo</span>)</h3>
+              <small class="muted">Filtra por área de interés para contactar colegas o comentar propuestas</small>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <select id="forum-filter-area" style="max-width:190px;">
+                <option value="ALL">Todas las áreas</option>
+                <option value="Ingeniería Industrial">Ingeniería Industrial</option>
+                <option value="Ingeniería Electrónica">Ingeniería Electrónica</option>
+                <option value="Ingeniería Informática">Ingeniería Informática</option>
+                <option value="Ingeniería Civil">Ingeniería Civil</option>
+                <option value="Ingeniería en Industrias Alimentarias">Ing. Industrias Alimentarias</option>
+                <option value="Ingeniería en Gestión Empresarial">Ing. Gestión Empresarial</option>
+                <option value="Contador Público">Contador Público</option>
+              </select>
+              <button type="button" class="btn-ghost btn-sm" id="btn-refresh-forum" title="Cargar propuestas recientes de mi grupo">Actualizar</button>
+            </div>
+          </div>
+
+          <div id="forum-feed-list"></div>
+        </div>
+      </div>
+
+      <div class="module-footer">
+        <button type="button" class="btn-ghost" data-goto="mod3">&larr; Volver a la Matriz</button>
+        <button type="button" class="btn-primary" id="btn-to-mod5" disabled>Publica tu propuesta en el foro para continuar &rarr;</button>
+      </div>
+    </section>
+
+    <!-- ==================== MÓDULO 5: AUDITORÍA FORMATIVA ==================== -->
+    <section class="module" id="mod5">
+      <div class="module-header">
+        <div>
+          <span class="badge-guinda">Módulo 5 · Duración estimada: 15 minutos</span>
           <h2>Auditoría Formativa de Viabilidad Socio-Tecnológica</h2>
         </div>
-        <div class="status-chip" id="m4-score">Aciertos: 0 / 6 casos</div>
+        <div class="status-chip" id="m5-score">Aciertos: 0 / 6 casos</div>
       </div>
 
       <div class="grid-2 mb-20">
@@ -661,92 +946,157 @@
         <h3>Diagnóstico de tu Auditoría Formativa</h3>
         <p id="audit-feedback-text" class="small-text mt-8"></p>
         <div class="btn-row mt-12">
-          <button type="button" class="btn-primary" id="btn-to-mod5">Ir a Plantillas Word y Reconocimiento &rarr;</button>
-          <button type="button" class="btn-secondary" id="btn-mod4-matrix-pdf">Descargar Matriz y Guía de Aplicación (.pdf)</button>
+          <button type="button" class="btn-primary" id="btn-to-mod6">Ir al Cierre, Ruta y Certificado &rarr;</button>
+          <button type="button" class="btn-secondary" id="btn-mod5-matrix-pdf">Descargar Matriz y Guía de Aplicación (.pdf)</button>
         </div>
       </div>
 
       <div class="module-footer">
-        <button type="button" class="btn-ghost" data-goto="mod3">&larr; Volver a la Matriz</button>
+        <button type="button" class="btn-ghost" data-goto="mod4">&larr; Volver al Foro</button>
       </div>
     </section>
 
-    <!-- ==================== MÓDULO 5: PLANTILLAS Y RECONOCIMIENTO ==================== -->
-    <section class="module" id="mod5">
+    <!-- ==================== MÓDULO 6: CIERRE, PUENTE AL AULA, RUTA TEMPORAL Y CERTIFICADO ==================== -->
+    <section class="module" id="mod6">
       <div class="module-header">
         <div>
-          <span class="badge-verde">Cierre del Curso · Caja de Herramientas Docente</span>
-          <h2>Guía de Implementación en Clase, Plantillas Word y Reconocimiento</h2>
+          <span class="badge-verde">Módulo 6 · Cierre y Transferencia al Aula</span>
+          <h2>De la Propuesta Docente al Aula: Involucramiento, Ruta y Certificación</h2>
         </div>
-        <div class="status-chip" id="m5-status">Estado: Verificando requisitos...</div>
+        <div class="status-chip" id="m6-status">Estado: Verificando requisitos...</div>
+      </div>
+
+      <div class="card mb-20">
+        <span class="sub-tag">Parte 1 · El Puente Pedagógico</span>
+        <h3>¿Cómo bajar el proyecto a los estudiantes y lograr su involucramiento real?</h3>
+        <p class="small-text mb-12">
+          Una propuesta docente sólida cobra vida cuando el alumnado deja de verla como "una tarea más" y la asume como un reto profesional con sentido humano. Aplica estas recomendaciones clave en tus primeras sesiones de clase:
+        </p>
+        <ul class="timeline-list">
+          <li><strong>1. Presenta el problema vivo, no solo el temario:</strong> Inicia la asignatura mostrando la problemática real del actor comunitario (con fotografías, testimonios o datos de Acatlán) antes de explicar las unidades teóricas.</li>
+          <li><strong>2. Conformación de equipos interdisciplinarios con roles claros:</strong> Integra células mixtas con estudiantes de la carrera aliada asignando roles profesionales concretos (líder técnico, analista de costos, enlace comunitario y documentación).</li>
+          <li><strong>3. Contacto temprano con el actor receptor (Semanas 2 a 3):</strong> Organiza una visita de campo o sesión de escucha directa con el productor o comité local; conocer a las personas beneficiarias multiplica la motivación intrínseca del estudiante.</li>
+          <li><strong>4. Negociación de entregables y evaluación auténtica:</strong> Acuerda con el grupo que los avances del proyecto sustituyan exámenes tradicionales aislados mediante la <em>Rúbrica de Evaluación Transversal</em> compartida entre docentes.</li>
+          <li><strong>5. Visibilidad y proyección curricular:</strong> Vincula el desempeño destacado del equipo con oportunidades reales de <strong>Residencia Profesional, servicio social, titulación integral o participación en concursos de innovación</strong>.</li>
+        </ul>
+      </div>
+
+      <div class="card mb-20">
+        <span class="sub-tag">Parte 2 · Hoja de Ruta, Evaluación y Seguimiento</span>
+        <h3>Ruta de Implementación y Consolidación en Tres Temporalidades</h3>
+        <p class="small-text muted mb-16">
+          Planifica la evolución de tu proyecto desde el aula semestral hasta su consolidación institucional y comunitaria:
+        </p>
+
+        <div class="horizon-grid">
+          <div class="horizon-card">
+            <span class="badge-azul">Temporalidad 1</span>
+            <h4>A 1 Semestre (16 Semanas · Arranque y Piloto)</h4>
+            <ul>
+              <li><strong>Semanas 1–3:</strong> Encuadre con estudiantes, firma de <em>Carta de Codiseño</em> y levantamiento de <em>Ficha de Línea Base</em> en campo.</li>
+              <li><strong>Semanas 4–8:</strong> Diseño conceptual interdisciplinario y validación temprana del prototipo o modelo administrativo con el actor receptor.</li>
+              <li><strong>Semanas 9–13:</strong> Construcción de prototipo funcional de bajo costo y ejecución de prueba piloto controlada.</li>
+              <li><strong>Semanas 14–16 (Evaluación):</strong> Medición comparativa frente a línea base, evaluación con rúbrica transversal y entrega de manual operativo básico.</li>
+            </ul>
+          </div>
+
+          <div class="horizon-card year1">
+            <span class="badge-guinda">Temporalidad 2</span>
+            <h4>A 1 Año (2 Semestres · Validación y Seguimiento)</h4>
+            <ul>
+              <li><strong>Continuidad generacional:</strong> Incorporación de nuevos equipos o residentes profesionales para optimizar la primera versión del prototipo.</li>
+              <li><strong>Seguimiento en campo (Meses 6–9):</strong> Auditoría de uso real por parte del productor/comunidad para detectar fallas de mantenimiento o costos ocultos.</li>
+              <li><strong>Evaluación de indicadores de impacto:</strong> Verificación semestral de ahorros, mermas reducidas o ingresos incrementados respecto al diagnóstico inicial.</li>
+              <li><strong>Formalización académica:</strong> Registro del proyecto ante Academia/Cuerpo Académico y presentación en foros regionales de innovación.</li>
+            </ul>
+          </div>
+
+          <div class="horizon-card year2">
+            <span class="badge-verde">Temporalidad 3</span>
+            <h4>A 2 Años (4 Semestres · Escalamiento y Arraigo)</h4>
+            <ul>
+              <li><strong>Autonomía comunitaria total:</strong> El actor receptor opera y mantiene la solución de forma independiente sin asistencia permanente del aula.</li>
+              <li><strong>Evaluación ex-post de sostenibilidad:</strong> Medición bianual de permanencia del sistema, retorno económico y beneficios socioambientales en la Mixteca.</li>
+              <li><strong>Arraigo e inserción laboral:</strong> Consolidación de microempresas juveniles, servicios técnicos locales o vinculación laboral directa de egresados.</li>
+              <li><strong>Producción científica y réplica:</strong> Publicación de resultados aplicados por el Cuerpo Académico y réplica del modelo en otras juntas auxiliares.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="card mb-20">
+        <span class="sub-tag">Parte 3 · Balance Formativo Individual</span>
+        <h3>Retroalimentación Personalizada de tu Desempeño en el Laboratorio</h3>
+        <div class="feedback-personal-box mt-12" id="personalized-final-feedback">
+          <p class="small-text">Completa las actividades previas para generar tu retroalimentación personalizada.</p>
+        </div>
       </div>
 
       <div class="card mb-20" id="cert-gate-banner">
-        <h3>Estado de Acreditación de Actividades</h3>
-        <p class="small-text muted mb-12">Para emitir tu Reconocimiento de Participación debes haber completado los 4 módulos previos:</p>
+        <span class="sub-tag">Parte 4 · Acreditación y Descargas Oficiales</span>
+        <h3>Certificado de Participación y Plantillas Editables</h3>
+        <p class="small-text muted mb-12">Verifica el cumplimiento de los módulos para descargar tu constancia oficial y recursos de aula:</p>
         <ul class="checklist" id="final-requirements-list">
-          <li id="req-mod0">Registro completo del docente participante</li>
+          <li id="req-mod0">Módulo 0: Registro completo del docente participante (incluyendo grupo)</li>
           <li id="req-mod1">Módulo 1: Al menos 3 misiones documentadas en la plaza</li>
           <li id="req-mod2">Módulo 2: Los 3 escenarios del Simulador resueltos (&ge; 80%)</li>
           <li id="req-mod3">Módulo 3: Matriz de Transversalidad completada al 100%</li>
-          <li id="req-mod4">Módulo 4: Auditoría Formativa acreditada (mínimo 5/6 aciertos)</li>
+          <li id="req-mod4">Módulo 4: Propuesta publicada en el Foro de tu Grupo</li>
+          <li id="req-mod5">Módulo 5: Auditoría Formativa acreditada (mínimo 5/6 aciertos)</li>
         </ul>
 
         <div id="cert-unlocked-box" class="hidden mt-16">
           <div class="alert-box success mb-16">
-            <strong>¡Felicidades, <span id="final-doc-name">Docente</span>!</strong> Has acreditado satisfactoriamente las 2 horas del componente asincrónico. Ya puedes descargar tu <strong>Reconocimiento de Participación (horizontal)</strong> y tu <strong>Matriz con Guía de Aplicación</strong>.
+            <strong>¡Felicidades, <span id="final-doc-name">Docente</span>!</strong> Has acreditado satisfactoriamente todas las actividades del <strong>Laboratorio de Proyectos y Transversalidad</strong>. Descarga a continuación tu <strong>Certificado de Participación</strong> y tu <strong>Matriz con Guía de Aplicación</strong>.
           </div>
           <div class="btn-row">
-            <button type="button" class="btn-primary" id="btn-final-cert-pdf">Descargar Reconocimiento de Participación (.pdf)</button>
+            <button type="button" class="btn-primary" id="btn-final-cert-pdf">Descargar Certificado de Participación (.pdf)</button>
             <button type="button" class="btn-secondary" id="btn-final-matrix-pdf">Descargar Matriz y Guía de Aplicación (.pdf)</button>
           </div>
         </div>
       </div>
 
       <div class="card mb-20">
-        <span class="sub-tag">Recursos Listos para el Aula (Microsoft Word)</span>
+        <span class="sub-tag">Caja de Herramientas para el Aula (Microsoft Word)</span>
         <h3>Plantillas Editables para tus Estudiantes (.doc)</h3>
-        <p class="small-text muted mb-16">Descarga estas tres herramientas diseñadas con formato profesional para Word para acompañar a tus equipos estudiantiles durante el semestre:</p>
+        <p class="small-text muted mb-16">Descarga estas tres plantillas listas para editar y aplicar con tus equipos estudiantiles:</p>
 
         <div class="grid-3">
           <div class="template-card">
             <h4>1. Ficha de Línea Base Comunitaria</h4>
-            <p class="small-text">Instrumento con tablas estructuradas para que tus estudiantes levanten datos reales antes de diseñar cualquier prototipo.</p>
-            <button type="button" class="btn-primary btn-sm w-100 mt-12" onclick="downloadWordTemplate('lineabase')">Descargar para Word (.doc)</button>
+            <p class="small-text">Instrumento estructurado para levantar datos cuantitativos reales en campo antes de diseñar cualquier prototipo.</p>
+            <button type="button" class="btn-primary btn-sm w-100 mt-12" onclick="downloadWordTemplate('lineabase')">Descargar Plantilla (.doc)</button>
           </div>
           <div class="template-card">
             <h4>2. Carta de Codiseño con Actor Local</h4>
-            <p class="small-text">Formato institucional de acuerdo de colaboración entre el equipo estudiantil y el taller, productor o comité comunitario.</p>
-            <button type="button" class="btn-primary btn-sm w-100 mt-12" onclick="downloadWordTemplate('carta')">Descargar para Word (.doc)</button>
+            <p class="small-text">Acuerdo formal de colaboración entre el equipo estudiantil y el taller, productor o comité comunitario.</p>
+            <button type="button" class="btn-primary btn-sm w-100 mt-12" onclick="downloadWordTemplate('carta')">Descargar Plantilla (.doc)</button>
           </div>
           <div class="template-card">
             <h4>3. Rúbrica de Evaluación Transversal</h4>
-            <p class="small-text">Matriz de evaluación ponderada para calificar rigor técnico, viabilidad financiera y pertinencia social.</p>
-            <button type="button" class="btn-primary btn-sm w-100 mt-12" onclick="downloadWordTemplate('rubrica')">Descargar para Word (.doc)</button>
+            <p class="small-text">Instrumento ponderado para evaluar rigor técnico, sinergia entre carreras, apropiación local e impacto.</p>
+            <button type="button" class="btn-primary btn-sm w-100 mt-12" onclick="downloadWordTemplate('rubrica')">Descargar Plantilla (.doc)</button>
           </div>
         </div>
       </div>
 
-      <div class="card mb-20">
-        <span class="sub-tag">Hoja de Ruta Semestral</span>
-        <h3>Recomendaciones para Aplicar Proyectos Transversales en 16 Semanas</h3>
-        <ul class="timeline-list">
-          <li><strong>Semanas 1 a 3 · Inmersión y Línea Base:</strong> Organiza equipos mixtos entre tu asignatura y la carrera aliada. Realicen al menos una visita de diagnóstico o entrevista estructurada con el actor local.</li>
-          <li><strong>Semanas 4 a 8 · Diseño Conceptual y Validación Temprana:</strong> Antes de construir o programar, presenta un boceto o corrida financiera preliminar al productor para recibir retroalimentación real.</li>
-          <li><strong>Semanas 9 a 13 · Prototipado de Bajo Costo y Prueba Piloto:</strong> Prioriza materiales locales y registra mediciones comparativas contra la línea base inicial.</li>
-          <li><strong>Semanas 14 a 16 · Entrega Técnica y Ruta de Continuidad:</strong> Entrega un manual operativo sencillo al actor comunitario y define si el proyecto puede escalar a Residencia Profesional o incubación.</li>
-        </ul>
-      </div>
-
-      <!-- Mensaje de agradecimiento final -->
       <div class="thanks-banner">
-        <h3>¡Muchas gracias por tu participación y compromiso docente!</h3>
-        <p>
-          Tu labor en el aula es el puente que transforma el conocimiento técnico en oportunidades dignas, innovación situada y bienestar para nuestra región. ¡Mucho éxito en la implementación de tu proyecto transversal!
-        </p>
+        <div class="thanks-visual-grid">
+          <div>
+            <span class="badge-guinda" style="background:rgba(255,255,255,0.18); color:#fff;">Cierre del Laboratorio Docente</span>
+            <h3 style="margin-top:8px;">¡Muchas gracias por tu participación y compromiso transformador!</h3>
+            <p style="margin-top:8px;">
+              Tu labor en el aula es el puente que convierte el conocimiento científico y tecnológico en proyectos vivos, oportunidades dignas y bienestar sostenible para Acatlán de Osorio y toda la Mixteca Poblana. ¡Mucho éxito en la aplicación de tu proyecto!
+            </p>
+          </div>
+          <div class="thanks-photo-wrap">
+            <img src="acatlan.jpg" alt="Aplicación de proyectos comunitarios en Acatlán de Osorio, Mixteca Poblana" />
+            <div class="thanks-photo-badge">Del aula a la comunidad · Proyectos con impacto en la Mixteca</div>
+          </div>
+        </div>
       </div>
 
-      <!-- Plantilla oculta de Reconocimiento Horizontal -->
+      <!-- Plantilla oculta de Certificado Horizontal -->
       <div id="cert-source-wrapper" style="display:none;">
         <div id="pdf-cert-template" class="cert-landscape">
           <div class="cert-outer-frame">
@@ -763,7 +1113,7 @@
                 </div>
                 <div class="cert-heading-text">
                   <p class="cert-kicker">SE OTORGA EL PRESENTE</p>
-                  <h2 class="cert-title">RECONOCIMIENTO DE PARTICIPACIÓN</h2>
+                  <h2 class="cert-title">CERTIFICADO DE PARTICIPACIÓN</h2>
                 </div>
                 <div class="cert-seal">
                   <svg width="86" height="86" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
@@ -796,11 +1146,11 @@
       </div>
 
       <div class="module-footer">
-        <button type="button" class="btn-ghost" data-goto="mod4">&larr; Volver a la Auditoría</button>
+        <button type="button" class="btn-ghost" data-goto="mod5">&larr; Volver a la Auditoría</button>
       </div>
     </section>
   </main>
 
-<script src="app.js?v=plaza"></script>
+<script src="app.js?v=plaza2"></script>
 </body>
 </html>
