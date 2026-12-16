@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=puente9" />
+  <link rel="stylesheet" href="styles.css?v=accesibilidad10" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <style>
@@ -1155,6 +1155,22 @@
     </section>
   </main>
 
+<template id="profile-accessibility-content">
+  <fieldset class="profile-setting-group">
+    <legend>Lectura</legend>
+    <label class="profile-setting"><input type="checkbox" name="large"> Texto más grande</label>
+    <label class="profile-setting"><input type="checkbox" name="contrast"> Mayor contraste</label>
+    <label class="profile-setting"><input type="checkbox" name="spacing"> Más espacio entre líneas</label>
+  </fieldset>
+  <fieldset class="profile-setting-group">
+    <legend>Navegación y movimiento</legend>
+    <label class="profile-setting"><input type="checkbox" name="links"> Subrayar enlaces</label>
+    <label class="profile-setting"><input type="checkbox" name="focus"> Resaltar el foco del teclado</label>
+    <label class="profile-setting"><input type="checkbox" name="motion"> Reducir animaciones y pausar el montaje</label>
+  </fieldset>
+  <button type="button" class="btn-ghost btn-sm" data-reset-accessibility>Restablecer preferencias</button>
+  <p class="small-text" role="status"></p>
+</template>
 <template id="photo-credit-content">
   <p>Fotografías de AlejandroLinaresGarcia en Wikimedia Commons, con licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. El montaje combina recortes y transiciones. El avatar del quiosco usa un recorte de la primera imagen.</p>
   <ul class="photo-credit-links">
@@ -1170,6 +1186,6 @@
     <button type="submit" class="btn-primary">Listo</button>
   </form>
 </dialog>
-<script src="app.js?v=puente9"></script>
+<script src="app.js?v=accesibilidad10"></script>
 </body>
 </html>

@@ -440,7 +440,7 @@ function switchModule(modId) {
       targetMod.classList.add("active");
       void targetMod.offsetWidth;
       targetMod.classList.add("visible");
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      window.scrollTo({ top: 0, behavior: document.documentElement.classList.contains("course-motion") ? "instant" : "smooth" });
       if (modId === "mod3") syncMatrixPreview();
       if (modId === "mod4") syncForumView();
       if (modId === "mod6") checkFinalCertification();
@@ -1216,13 +1216,17 @@ function initProfileTools() {
     });
     openPanel("Cambiar foto de perfil");
   };
+  const preferenceKey = STORAGE_KEY + "-accesibilidad";
+  const visualPreferences = ["large", "contrast", "spacing", "links", "focus"];
   let prefs = {};
-  try { prefs = JSON.parse(localStorage.getItem(STORAGE_KEY+"-accesibilidad")) || {}; } catch {}
+  try { prefs = JSON.parse(localStorage.getItem(preferenceKey)) || {}; } catch {}
   const systemMotion = matchMedia("(prefers-reduced-motion: reduce)");
   const montage = document.getElementById("closing-montage");
   function applyPrefs() {
     const reduceMotion = !!prefs.motion || systemMotion.matches;
-    document.documentElement.classList.toggle("course-large", !!prefs.large);
+    for (const name of visualPreferences) {
+      document.documentElement.classList.toggle("course-" + name, prefs[name] === true);
+    }
     document.documentElement.classList.toggle("course-motion", reduceMotion);
     const montageSource = reduceMotion ? "acatlan-cierre.webp" : "acatlan-cierre.gif";
     if (montage.getAttribute("src") !== montageSource) montage.src = montageSource;
@@ -1234,15 +1238,25 @@ function initProfileTools() {
     openPanel("Créditos de las fotografías");
   };
   document.getElementById("profile-settings").onclick = () => {
-    content.innerHTML = '<label class="profile-setting"><input type="checkbox" value="large"> Texto más grande</label><label class="profile-setting"><input type="checkbox" value="motion"> Reducir animaciones y pausar el montaje</label>';
-    for (const input of content.querySelectorAll("input")) {
-      input.checked = !!prefs[input.value];
+    const settings = document.getElementById("profile-accessibility-content");
+    content.replaceChildren(settings.content.cloneNode(true));
+    const inputs = content.querySelectorAll('input[type="checkbox"]');
+    for (const input of inputs) {
+      input.checked = prefs[input.name] === true;
       input.onchange = () => {
-        prefs[input.value] = input.checked;
-        localStorage.setItem(STORAGE_KEY+"-accesibilidad", JSON.stringify(prefs));
+        prefs[input.name] = input.checked;
+        localStorage.setItem(preferenceKey, JSON.stringify(prefs));
+        content.querySelector('[role="status"]').textContent = "";
         applyPrefs();
       };
     }
+    content.querySelector("[data-reset-accessibility]").onclick = () => {
+      prefs = {};
+      localStorage.removeItem(preferenceKey);
+      for (const input of inputs) input.checked = false;
+      applyPrefs();
+      content.querySelector('[role="status"]').textContent = "Preferencias restablecidas.";
+    };
     openPanel("Configuración de accesibilidad");
   };
 }
