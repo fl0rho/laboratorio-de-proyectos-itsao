@@ -657,3 +657,28 @@ a-scene { width: 100%; height: 100%; }
 #plaza-interactiva { scroll-margin-top:120px; }
 @media(max-width:780px) { .plaza-embed { height:1020px; } }
 .plaza-demo-note { padding:8px 12px; margin-bottom:16px; color:#334155; background:#e6edf8; font-size:.85rem; }
+
+.avatar-picker { display:flex; flex-wrap:wrap; gap:.65rem; padding:.6rem .25rem; }
+.avatar-art { display:inline-block; flex:none; width:2.4rem; height:2.4rem; border-radius:50%; vertical-align:middle; background:#d6e5ea url("avatares.webp") calc(var(--avatar-index) * 25%) center / 500% 100% no-repeat; }
+.avatar-neutral { background:#dce8f0; color:#243748; text-align:center; font:bold 1rem/2.4rem system-ui; }
+.avatar-picker label { display:grid; justify-items:center; gap:.2rem; cursor:pointer; font-size:.71rem; }
+.avatar-picker .avatar-art { width:3rem; height:3rem; }
+.avatar-picker label:has(:checked) .avatar-art { outline:2px solid #196e69; outline-offset:3px; }
+.profile-menu { position:relative; }
+.profile-menu summary { list-style:none; cursor:pointer; }
+.profile-menu summary::-webkit-details-marker { display:none; }
+.profile-popover { position:absolute; right:0; top:calc(100% + 8px); width:min(16rem,84vw); z-index:30; display:grid; gap:.35rem; background:white; color:#172a3d; padding:.8rem; box-shadow:0 10px 30px #102b4550; border:1px solid #c6d6e1; border-radius:.7rem; }
+.profile-popover button { text-align:left; padding:.45rem; background:#edf5f7; color:#172a3d; border:0; border-radius:.3rem; cursor:pointer; }
+#profile-dialog { width:min(33rem,calc(100% - 2rem)); margin:auto; padding:1.4rem; border:1px solid #a6b9ca; border-radius:1rem; color:#172a3d; background:#fff; }
+#profile-dialog::backdrop { background:#10283eaa; }
+.profile-setting { display:flex; align-items:center; gap:.6rem; margin:.7rem 0; }
+html.course-large { font-size:118%; }
+html.course-motion *,html.course-motion *::before,html.course-motion *::after { animation-duration:.01ms!important; transition-duration:.01ms!important; }
+.forum-post-author,.forum-comment-item { display:flex; align-items:center; gap:.6rem; }
+.forum-comment-item .avatar-art { transform:scale(.78); margin-inline-end:-.25rem; }
+.cierre-reflexion { border-inline-start:.28rem solid #217570; background:#f1f8f7; }
+.cierre-reflexion p { margin-top:.6rem; max-width:75ch; }
+.thanks-photo-wrap #closing-montage { object-fit:cover; width:100%; height:auto; }
+#closing-motion { margin:.4rem; }
+.photo-credits { padding:.35rem .5rem; font-size:.72rem; background:#132e49; color:white; }
+.photo-credits a { color:#d9edff; text-decoration:underline; }

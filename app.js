@@ -196,7 +196,10 @@ async function sendForumRecordToCloud(record) {
 }
 
 // Descarga las publicaciones y comentarios exclusivamente del grupo del docente
+let forumRequestPending = false;
 async function fetchGroupForumPosts() {
+  if (forumRequestPending) return;
+  const connection = document.getElementById("forum-connection");
   const grupo = getActiveGroup();
   const groupChip = document.getElementById("m4-group-chip");
   const inlineLabel = document.getElementById("forum-group-inline");
@@ -210,10 +213,13 @@ async function fetchGroupForumPosts() {
     return;
   }
 
+  forumRequestPending = true;
   try {
-    const res = await fetch(`${APPS_SCRIPT_URL}?grupo=${encodeURIComponent(grupo)}`);
+    const res = await fetch(`${APPS_SCRIPT_URL}?grupo=${encodeURIComponent(grupo)}`, {cache:"no-store",signal:AbortSignal.timeout(10000)});
+    if (!res.ok) throw new Error("Foro no disponible");
     const json = await res.json();
-    if (json && Array.isArray(json.posts)) {
+    if (!Array.isArray(json?.posts)) throw new Error("Respuesta de foro no válida");
+    if (getActiveGroup() === grupo) {
       const correoActual = (state.docente.correo || "").trim().toLowerCase();
       const cloudPosts = json.posts
         .filter(p => (p.grupo || "").trim() === grupo)
@@ -225,20 +231,34 @@ async function fetchGroupForumPosts() {
       const localPosts = state.forum.postsByGroup[grupo] || [];
       const userLocalPost = localPosts.find(p => p.isUser);
 
+      for (const post of cloudPosts) {
+        const confirmed = post.comments || [];
+        const local = localPosts.find(entry => entry.id === post.id);
+        const pending = (local?.comments || []).filter(comment => comment.pending && !confirmed.some(remote =>
+          forumAuthor(remote).name === forumAuthor(comment).name && remote.texto === comment.texto));
+        post.comments = [...confirmed,...pending];
+      }
+      const acknowledged = userLocalPost && cloudPosts.some(post => post.id === userLocalPost.id && post.mensaje === userLocalPost.mensaje);
+      if (acknowledged) document.getElementById("forum-msg").textContent = "Propuesta confirmada en el tablero compartido.";
+      connection.textContent = "Tablero actualizado. Se vuelve a consultar cada 12 segundos mientras está abierto.";
       let merged = cloudPosts;
-      if (userLocalPost && !cloudPosts.some(p => p.id === userLocalPost.id)) {
-        merged = [userLocalPost, ...cloudPosts];
+      if (userLocalPost && !acknowledged) {
+        merged = [userLocalPost, ...cloudPosts.filter(post => post.id !== userLocalPost.id)];
       }
       if (merged.length === 0) {
         merged = DEFAULT_FORUM_POSTS_BY_GROUP[grupo] || [];
       }
 
-      state.forum.postsByGroup[grupo] = merged;
-      saveState();
-      renderForumPosts();
+      if (JSON.stringify(localPosts) !== JSON.stringify(merged)) {
+        state.forum.postsByGroup[grupo] = merged;
+        saveState();
+        if (!document.activeElement?.matches(".forum-reply-input")) renderForumPosts();
+      }
     }
   } catch (err) {
-    renderForumPosts();
+    connection.textContent = "El servicio compartido no está disponible. Se muestran los datos guardados en este navegador.";
+  } finally {
+    forumRequestPending = false;
   }
 }
 
@@ -492,7 +512,8 @@ document.getElementById("btn-save-profile").addEventListener("click", () => {
   }
 
   errEl.textContent = "";
-  state.docente = { nombre, correo, grupo, carrera, otraCarrera, cuerpoAcademico, asignatura };
+  state.docente = { nombre, correo, grupo, carrera, otraCarrera, cuerpoAcademico, asignatura, avatar:selectedAvatar };
+  refreshProfile();
   if (!state.matrix.cuerpoAcademico && cuerpoAcademico) {
     state.matrix.cuerpoAcademico = cuerpoAcademico;
   }
@@ -924,6 +945,7 @@ function initForumModule() {
       id: postId,
       grupo: grupo,
       autor: state.docente.nombre || "Docente Participante",
+      avatar: state.docente.avatar,
       cuerpoAcademico: state.matrix.cuerpoAcademico || state.docente.cuerpoAcademico || "Cuerpo académico no especificado",
       carrera: carreraDoc || "Programa educativo",
       asignatura: state.docente.asignatura || "Asignatura",
@@ -945,7 +967,8 @@ function initForumModule() {
       tipo: "foro_post",
       grupo: grupo,
       post_id: postId,
-      autor: myPost.autor,
+      autor: myPost.autor + (validAvatar(myPost.avatar) ? ` [avatar:${myPost.avatar}]` : ""),
+      avatar: myPost.avatar,
       cuerpo_academico: myPost.cuerpoAcademico,
       carrera: myPost.carrera,
       asignatura: myPost.asignatura,
@@ -956,11 +979,15 @@ function initForumModule() {
     });
 
     msgEl.style.color = "#15803D";
-    msgEl.textContent = `✓ Tu propuesta se publicó exclusivamente en el tablero de ${grupo}.`;
+    msgEl.textContent = "Propuesta guardada en este navegador. Pendiente de confirmación en el foro compartido.";
     syncForumView();
   });
 
   filterEl.addEventListener("change", renderForumPosts);
+  setInterval(() => {
+    if (!document.hidden && document.getElementById("mod4").classList.contains("active")
+      && !Array.from(document.querySelectorAll(".forum-reply-input")).some(input => input.value)) fetchGroupForumPosts();
+  }, 12000);
 
   const refreshBtn = document.getElementById("btn-refresh-forum");
   if (refreshBtn) {
@@ -997,7 +1024,7 @@ function syncForumView() {
   const nextBtn = document.getElementById("btn-to-mod5");
 
   if (state.forum.published) {
-    statusChip.textContent = `Estado: ✓ Publicado en ${grupo}`;
+    statusChip.textContent = `Estado: Propuesta registrada en ${grupo}`;
     nextBtn.disabled = false;
     nextBtn.textContent = "Continuar a la Auditoría Formativa →";
   } else {
@@ -1031,17 +1058,19 @@ function renderForumPosts() {
     const div = document.createElement("div");
     div.className = "forum-post" + (post.isUser ? " own-post" : "");
 
-    const commentsHtml = (post.comments || []).map(c =>
-      `<div class="forum-comment-item"><strong>${escapeHtml(c.autor)}:</strong> ${escapeHtml(c.texto)}</div>`
-    ).join("");
+    const author = forumAuthor(post);
+    const commentsHtml = (post.comments || []).map(comment => {
+      const person = forumAuthor(comment);
+      return `<div class="forum-comment-item">${avatarMarkup(person.avatar, person.name)}<span><strong>${escapeHtml(person.name)}</strong> ${escapeHtml(comment.texto)}</span></div>`;
+    }).join("");
 
     div.innerHTML = `
       <div class="forum-post-header">
-        <div>
+        <div class="forum-post-author">${avatarMarkup(author.avatar,author.name)}<div>
           <strong>${escapeHtml(post.titulo)}</strong>
-          <div class="small-text muted">${escapeHtml(post.autor)} · ${escapeHtml(post.carrera)} (${escapeHtml(post.asignatura)})</div>
+          <div class="small-text muted">${escapeHtml(author.name)} · ${escapeHtml(post.carrera)} (${escapeHtml(post.asignatura)})</div>
           <div class="small-text muted"><em>Cuerpo Académico:</em> ${escapeHtml(post.cuerpoAcademico || "No especificado")}</div>
-        </div>
+        </div></div>
         <span class="forum-tag ${post.isUser ? "guinda" : ""}">${escapeHtml(post.objetivo)}</span>
       </div>
       <p class="small-text" style="margin:6px 0;">${escapeHtml(post.mensaje)}</p>
@@ -1049,7 +1078,7 @@ function renderForumPosts() {
       <div class="forum-comments">
         ${commentsHtml}
         <div style="display:flex; gap:6px; margin-top:6px;">
-          <input type="text" class="forum-reply-input" placeholder="Escribir contacto, sugerencia o ajuste de área en ${escapeHtml(grupo)}..." style="flex:1; padding:6px 8px; font-size:0.84rem;" />
+          <input type="text" class="forum-reply-input" aria-label="Escribir una sugerencia, un ajuste o un contacto para hacerlo llegar al participante" placeholder="Escribir una sugerencia, un ajuste o un contacto para hacerlo llegar al participante" style="flex:1; padding:6px 8px; font-size:0.84rem;" />
           <button type="button" class="btn-secondary btn-sm forum-reply-btn">Responder</button>
         </div>
       </div>
@@ -1062,14 +1091,15 @@ function renderForumPosts() {
       if (!txt) return;
       const authorName = `${state.docente.nombre || "Docente"} (${state.docente.carrera || "ITSAO"})`;
       post.comments = post.comments || [];
-      post.comments.push({ autor: authorName, texto: txt });
+      post.comments.push({ autor: authorName, avatar: state.docente.avatar, texto: txt, pending: true });
       saveState();
       syncToGoogleSheet("foro_comentario");
       sendForumRecordToCloud({
         tipo: "foro_comment",
         grupo: grupo,
         post_id: post.id,
-        autor: authorName,
+        autor: authorName + (validAvatar(state.docente.avatar) ? ` [avatar:${state.docente.avatar}]` : ""),
+        avatar: state.docente.avatar,
         mensaje: txt
       });
       renderForumPosts();
@@ -1077,6 +1107,94 @@ function renderForumPosts() {
 
     container.appendChild(div);
   });
+}
+
+const avatarNames = ["Elvira", "Julián", "Marina", "Mateo", "Rosa"];
+const validAvatar = value => /^[0-4]$/.test(String(value ?? ""));
+let selectedAvatar = "0";
+
+function avatarMarkup(value, name = "") {
+  return validAvatar(value)
+    ? `<span class="avatar-art" style="--avatar-index:${value}" aria-hidden="true"></span>`
+    : `<span class="avatar-art avatar-neutral" aria-hidden="true">${escapeHtml(String(name).trim()[0] || "·")}</span>`;
+}
+function forumAuthor(record) {
+  const raw = String(record.autor || "");
+  const marker = raw.match(/ \[avatar:([0-4])\]$/);
+  const name = marker ? raw.slice(0, marker.index) : raw;
+  return { name, avatar: record.avatar ?? marker?.[1] };
+}
+function avatarPicker(container, value, onChange) {
+  container.innerHTML = avatarNames.map((name, index) => `<label>
+    <input type="radio" name="${container.id}" value="${index}" ${String(index) === String(value) ? "checked" : ""}>
+    ${avatarMarkup(index)}<span>${name}</span></label>`).join("");
+  container.onchange = event => onChange(event.target.value);
+}
+function refreshProfile() {
+  const {nombre, avatar} = state.docente;
+  document.getElementById("profile-menu").classList.toggle("hidden", !nombre);
+  document.getElementById("profile-avatar").innerHTML = avatarMarkup(avatar, nombre);
+  document.getElementById("profile-name").textContent = nombre || "";
+  document.getElementById("profile-progress").textContent = "Avance del curso · " + document.getElementById("global-progress-text").textContent;
+}
+function initProfileTools() {
+  selectedAvatar = validAvatar(state.docente.avatar) ? String(state.docente.avatar) : "0";
+  const registration = document.getElementById("registration-avatars");
+  const menu = document.getElementById("profile-menu");
+  const panel = document.getElementById("profile-dialog");
+  const content = document.getElementById("profile-dialog-content");
+  const renderRegistration = () => avatarPicker(registration, selectedAvatar, id => { selectedAvatar = id; });
+  const openPanel = title => {
+    menu.open = false;
+    document.getElementById("profile-dialog-title").textContent = title;
+    panel.showModal();
+  };
+  renderRegistration();
+  refreshProfile();
+  menu.addEventListener("toggle", () => { if (menu.open) refreshProfile(); });
+  document.addEventListener("click", event => { if (!menu.contains(event.target)) menu.open = false; });
+  document.getElementById("profile-change-avatar").onclick = () => {
+    content.innerHTML = '<div id="profile-avatar-options" class="avatar-picker" role="group" aria-label="Fotos de perfil"></div>';
+    avatarPicker(content.firstElementChild, state.docente.avatar, id => {
+      selectedAvatar = id;
+      state.docente.avatar = id;
+      saveState();
+      renderRegistration();
+      refreshProfile();
+    });
+    openPanel("Cambiar foto de perfil");
+  };
+  let prefs = {};
+  try { prefs = JSON.parse(localStorage.getItem(STORAGE_KEY+"-accesibilidad")) || {}; } catch {}
+  const systemMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  const montage = document.getElementById("closing-montage");
+  const motionButton = document.getElementById("closing-motion");
+  let montagePlaying;
+  function setMontage(play) {
+    montagePlaying = play;
+    montage.src = play ? "acatlan-cierre.gif" : "acatlan-cierre.webp";
+    motionButton.textContent = play ? "Pausar montaje" : "Reproducir montaje";
+  }
+  function applyPrefs() {
+    document.documentElement.classList.toggle("course-large", !!prefs.large);
+    document.documentElement.classList.toggle("course-motion", !!prefs.motion || systemMotion.matches);
+    setMontage(!prefs.motion && !systemMotion.matches);
+  }
+  motionButton.onclick = () => setMontage(!montagePlaying);
+  systemMotion.addEventListener("change", applyPrefs);
+  applyPrefs();
+  document.getElementById("profile-settings").onclick = () => {
+    content.innerHTML = '<label class="profile-setting"><input type="checkbox" value="large"> Texto más grande</label><label class="profile-setting"><input type="checkbox" value="motion"> Reducir animaciones y pausar el montaje</label>';
+    for (const input of content.querySelectorAll("input")) {
+      input.checked = !!prefs[input.value];
+      input.onchange = () => {
+        prefs[input.value] = input.checked;
+        localStorage.setItem(STORAGE_KEY+"-accesibilidad", JSON.stringify(prefs));
+        applyPrefs();
+      };
+    }
+    openPanel("Configuración de accesibilidad");
+  };
 }
 
 function escapeHtml(str) {
@@ -1474,6 +1592,7 @@ function updateGlobalProgress() {
 }
 
 loadDocenteForm();
+initProfileTools();
 initPlazaModule();
 initSimulator();
 initMatrixModule();

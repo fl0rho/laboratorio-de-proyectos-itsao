@@ -7,13 +7,13 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=plaza2" />
+  <link rel="stylesheet" href="styles.css?v=perfil3" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <style>
     .forum-grid {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+      grid-template-columns: minmax(0, 1fr);
       gap: 20px;
       align-items: start;
     }
@@ -194,6 +194,15 @@
       </nav>
 
       <div class="topbar-actions">
+        <details id="profile-menu" class="profile-menu hidden">
+          <summary aria-label="Abrir menú de perfil"><span id="profile-avatar"></span></summary>
+          <div class="profile-popover">
+            <strong id="profile-name"></strong><small id="profile-progress"></small>
+            <button type="button" id="profile-settings">Configuración de accesibilidad</button>
+            <button type="button" id="profile-change-avatar">Cambiar foto de perfil</button>
+            <button type="button" data-goto="mod0">Editar mi registro</button>
+          </div>
+        </details>
         <div class="progress-pill" title="Avance global del curso">
           <span id="global-progress-text">0%</span>
           <div class="progress-track"><div class="progress-fill" id="global-progress-bar"></div></div>
@@ -298,6 +307,7 @@
             <input type="text" id="doc-asignatura" placeholder="Ej. Formulación y Evaluación de Proyectos" />
           </label>
           <div class="form-actions">
+            <fieldset class="avatar-fieldset"><legend>Elige tu foto de perfil</legend><div id="registration-avatars" class="avatar-picker"></div></fieldset>
             <button type="button" id="btn-save-profile" class="btn-primary w-100">Guardar perfil y comenzar Módulo 1 &rarr;</button>
           </div>
           <div id="profile-error-msg" class="small-text" style="color:#B91C1C; font-weight:600;"></div>
@@ -792,16 +802,16 @@
           <h2>Foro Interdisciplinario: Presentación y Articulación de Propuestas</h2>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-          <div class="status-chip" id="m4-group-chip" style="background:#FEF2F4; color:#802434;">Espacio exclusivo: Grupo 1</div>
+          <div class="status-chip" id="m4-group-chip" style="background:#FEF2F4; color:#802434;">Grupo de trabajo: Grupo 1</div>
           <div class="status-chip" id="m4-forum-status">Estado: Propuesta pendiente de publicar</div>
         </div>
       </div>
 
       <div class="card mb-20">
-        <span class="sub-tag">Espacio Privado de tu Grupo de Trabajo</span>
+        <span class="sub-tag">Tablero de tu grupo</span>
         <h3>Comparte tu proyecto, conecta con colegas de tu grupo y fortalece tu propuesta</h3>
         <p class="small-text">
-          Este tablero muestra <strong>únicamente las propuestas de los integrantes de tu mismo grupo</strong> (<strong id="forum-group-inline">Grupo 1</strong>) para facilitar la conformación de equipos reales entre ustedes. Aquí puedes <strong>establecer contacto directo</strong> con docentes del área con la que deseas colaborar, recibir retroalimentación entre pares para <strong>mejorar tu idea</strong> o explorar alianzas con una <strong>carrera distinta</strong>.
+          Este tablero organiza las propuestas por grupo (<strong id="forum-group-inline">Grupo 1</strong>) para facilitar la conformación de equipos reales entre ustedes. Aquí puedes <strong>establecer contacto directo</strong> con docentes del área con la que deseas colaborar, recibir retroalimentación entre pares para <strong>mejorar tu idea</strong> o explorar alianzas con una <strong>carrera distinta</strong>.
         </p>
       </div>
 
@@ -848,7 +858,7 @@
           </label>
 
           <button type="button" class="btn-primary w-100" id="btn-publish-forum">Publicar propuesta en mi Grupo &rarr;</button>
-          <div id="forum-msg" class="small-text" style="font-weight:600;"></div>
+          <div id="forum-msg" role="status" class="small-text" style="font-weight:600;"></div>
         </div>
 
         <div class="card">
@@ -872,7 +882,7 @@
             </div>
           </div>
 
-          <div id="forum-feed-list"></div>
+          <p id="forum-connection" class="small-text muted" role="status"></p><div id="forum-feed-list"></div>
         </div>
       </div>
 
@@ -966,6 +976,11 @@
         <div class="status-chip" id="m6-status">Estado: Verificando requisitos...</div>
       </div>
 
+      <section class="card cierre-reflexion mb-20" aria-labelledby="cierre-reflexion-title">
+        <h3 id="cierre-reflexion-title">Del proyecto docente al compromiso de tus estudiantes</h3>
+        <p>Ya casi llegamos al final del curso. Identificaste una necesidad de Acatlán, diseñaste una propuesta, buscaste aliados y revisaste si tu proyecto era viable. Ahora toca preparar la primera conversación con tus estudiantes.</p>
+        <p>¿Qué historia, visita o conversación con alguien de la comunidad les ayudaría a entender el problema y a mirar su propia responsabilidad? Piensa cómo escucharían a las personas involucradas y qué primera acción podrían acordar con ellas.</p>
+      </section>
       <div class="card mb-20">
         <span class="sub-tag">Parte 1 · El Puente Pedagógico</span>
         <h3>¿Cómo bajar el proyecto a los estudiantes y lograr su involucramiento real?</h3>
@@ -1090,8 +1105,14 @@
             </p>
           </div>
           <div class="thanks-photo-wrap">
-            <img src="acatlan.jpg" alt="Aplicación de proyectos comunitarios en Acatlán de Osorio, Mixteca Poblana" />
+            <img id="closing-montage" src="acatlan-cierre.webp" loading="lazy" width="640" height="408" alt="Fotografías del quiosco, el mercado y la parroquia de Acatlán de Osorio" />
+            <button type="button" id="closing-motion" class="btn-secondary btn-sm">Reproducir montaje</button>
             <div class="thanks-photo-badge">Del aula a la comunidad · Proyectos con impacto en la Mixteca</div>
+            <div class="photo-credits">Fotos de AlejandroLinaresGarcia en Wikimedia Commons. Montaje con recortes y transiciones.
+              <a href="https://commons.wikimedia.org/wiki/File:AcatlanPuebla001.jpg">Quiosco</a> ·
+              <a href="https://commons.wikimedia.org/wiki/File:AcatlanPuebla037.jpg">Mercado</a> ·
+              <a href="https://commons.wikimedia.org/wiki/File:AcatlanPuebla003.jpg">Parroquia</a> ·
+              <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></div>
           </div>
         </div>
       </div>
@@ -1151,6 +1172,13 @@
     </section>
   </main>
 
-<script src="app.js?v=plaza2"></script>
+<dialog id="profile-dialog" aria-labelledby="profile-dialog-title">
+  <form method="dialog" class="form-stack">
+    <h2 id="profile-dialog-title"></h2>
+    <div id="profile-dialog-content"></div>
+    <button type="submit" class="btn-primary">Listo</button>
+  </form>
+</dialog>
+<script src="app.js?v=perfil3"></script>
 </body>
 </html>
