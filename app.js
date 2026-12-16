@@ -386,12 +386,17 @@ const QUIZ_CASES = [
   }
 ];
 
+function getMatrixRequirements() {
+  const {comunidad, actor, problema, kpi1, kpi2, titulo, arraigo} = state.matrix;
+  return {
+    actor: comunidad.trim().length >= 3 && actor.trim().length >= 3 && problema.trim().length >= 15,
+    kpi: /\d/.test(kpi1 || "") && /\d/.test(kpi2 || ""),
+    arraigo: titulo.trim().length >= 5 && arraigo.trim().length >= 10
+  };
+}
+
 function isMatrixReady() {
-  const c1 = state.matrix.comunidad.trim().length >= 3 && state.matrix.actor.trim().length >= 3 && state.matrix.problema.trim().length >= 15;
-  const c2 = state.matrix.aliada !== "" && state.matrix.aporteAliada.trim().length >= 8;
-  const c3 = /\d/.test(state.matrix.kpi1 || "") && /\d/.test(state.matrix.kpi2 || "");
-  const c4 = state.matrix.titulo.trim().length >= 5 && state.matrix.arraigo.trim().length >= 10;
-  return c1 && c2 && c3 && c4;
+  return Object.values(getMatrixRequirements()).every(Boolean);
 }
 
 function isModuleUnlocked(modId) {
@@ -775,7 +780,7 @@ function initMatrixModule() {
 
 function generateCustomRecommendations() {
   const recs = [];
-  const aliada = state.matrix.aliada;
+  const aliada = state.matrix.aliada || "";
   const problema = (state.matrix.problema || "").toLowerCase();
   const cuerpo = (state.matrix.cuerpoAcademico || state.docente.cuerpoAcademico || "").trim();
 
@@ -790,7 +795,9 @@ function generateCustomRecommendations() {
   } else if (aliada.includes("Alimentarias") || aliada.includes("Industrial")) {
     recs.push("Establecer un protocolo de inocuidad, control de mermas y estandarización de procesos desde la prueba piloto inicial.");
   } else {
-    recs.push("Definir desde la semana 2 una rúbrica compartida entre ambos docentes para evaluar tanto el componente técnico como su pertinencia social.");
+    recs.push(aliada
+      ? "Definir desde la semana 2 una rúbrica compartida entre ambos docentes para evaluar tanto el componente técnico como su pertinencia social."
+      : "Definir desde la semana 2 una rúbrica para evaluar tanto el componente técnico como su pertinencia social.");
   }
 
   if (problema.includes("agua") || problema.includes("riego") || problema.includes("pluvial")) {
@@ -833,7 +840,8 @@ function syncMatrixPreview() {
   document.getElementById("prev-cuerpo").textContent = cuerpoFinal || "No especificado";
   document.getElementById("prev-lider").textContent = liderStr;
   document.getElementById("prev-aliada").textContent = state.matrix.aliada
-    ? `${state.matrix.aliada} (${state.matrix.aporteAliada || "Sin especificar aporte"})` : "—";
+    ? [state.matrix.aliada, state.matrix.aporteAliada].filter(Boolean).join(" · ")
+    : state.matrix.aporteAliada || "Por definir";
   document.getElementById("prev-actor").textContent = state.matrix.comunidad || state.matrix.actor
     ? `${state.matrix.comunidad} · ${state.matrix.actor}` : "—";
   document.getElementById("prev-titulo").textContent = state.matrix.titulo || "—";
@@ -852,18 +860,13 @@ function syncMatrixPreview() {
     riskRow.classList.add("hidden");
   }
 
-  const c1 = state.matrix.comunidad.trim().length >= 3 && state.matrix.actor.trim().length >= 3 && state.matrix.problema.trim().length >= 15;
-  const c2 = state.matrix.aliada !== "" && state.matrix.aporteAliada.trim().length >= 8;
-  const hasNum = (s) => /\d/.test(s || "");
-  const c3 = hasNum(state.matrix.kpi1) && hasNum(state.matrix.kpi2);
-  const c4 = state.matrix.titulo.trim().length >= 5 && state.matrix.arraigo.trim().length >= 10;
+  const requirements = getMatrixRequirements();
+  toggleCheck("chk-actor", requirements.actor);
+  toggleCheck("chk-kpi", requirements.kpi);
+  toggleCheck("chk-arraigo", requirements.arraigo);
 
-  toggleCheck("chk-actor", c1);
-  toggleCheck("chk-trans", c2);
-  toggleCheck("chk-kpi", c3);
-  toggleCheck("chk-arraigo", c4);
-
-  const pct = [c1, c2, c3, c4].filter(Boolean).length * 25;
+  const checks = Object.values(requirements);
+  const pct = Math.round(checks.filter(Boolean).length * 100 / checks.length);
   document.getElementById("m3-validator-chip").textContent = `Completitud de Matriz: ${pct}%`;
   document.getElementById("matrix-pct-label").textContent = `${pct}%`;
   document.getElementById("matrix-progress-bar").style.width = `${pct}%`;
@@ -871,10 +874,9 @@ function syncMatrixPreview() {
   const hintEl = document.getElementById("matrix-missing-hint");
   if (pct < 100) {
     const pendientes = [];
-    if (!c1) pendientes.push("Diagnóstico situado (comunidad, actor y problemática ≥15 caracteres)");
-    if (!c2) pendientes.push("Carrera aliada y su aportación");
-    if (!c3) pendientes.push("Cifras o porcentajes numéricos en ambos indicadores");
-    if (!c4) pendientes.push("Título del proyecto y estrategia de arraigo");
+    if (!requirements.actor) pendientes.push("Diagnóstico situado (comunidad, actor y problemática ≥15 caracteres)");
+    if (!requirements.kpi) pendientes.push("Cifras o porcentajes numéricos en ambos indicadores");
+    if (!requirements.arraigo) pendientes.push("Título del proyecto y estrategia de arraigo");
     hintEl.textContent = `Falta completar (${100 - pct}% restante): ${pendientes.join("; ")}.`;
   } else {
     hintEl.textContent = "¡Matriz completa al 100%! Ya puedes descargar tu PDF o continuar al Foro.";
@@ -887,10 +889,11 @@ function syncMatrixPreview() {
 
   const ready = pct === 100;
   document.getElementById("btn-download-matrix").disabled = !ready;
-  document.getElementById("btn-to-mod4").disabled = !ready;
-  if (ready) {
-    document.getElementById("btn-to-mod4").textContent = `Continuar al Foro (${getActiveGroup()}) →`;
-  }
+  const nextButton = document.getElementById("btn-to-mod4");
+  nextButton.disabled = !ready;
+  nextButton.textContent = ready
+    ? `Continuar al Foro (${getActiveGroup()}) →`
+    : "Completa la matriz para continuar al Foro →";
 }
 
 function toggleCheck(id, ok) {
@@ -1133,10 +1136,20 @@ function forumAuthor(record) {
   return { name: raw.slice(0, marker.index), avatar: record.avatar ?? marker[1] };
 }
 function avatarPicker(container, value, onChange) {
-  container.innerHTML = `<div class="avatar-preview" aria-hidden="true">${avatarMarkup(value)}</div>
-    <label><input type="radio" name="${container.id}" value="" aria-label="Silueta predeterminada" ${validAvatar(value) ? "" : "checked"}>${avatarMarkup("")}</label>` + avatarNames.map((name, index) => `<label>
-    <input type="radio" name="${container.id}" value="${index}" aria-label="${name}" ${String(index) === String(value) ? "checked" : ""}>
-    ${avatarMarkup(index)}</label>`).join("");
+  const options = ["Silueta predeterminada", ...avatarNames].map((name, index) => {
+    const id = index === 0 ? "" : String(index - 1);
+    const chosen = validAvatar(value) ? String(value) === id : id === "";
+    return `<label>
+      <input type="radio" name="${container.id}" value="${id}" aria-label="${name}" ${chosen ? "checked" : ""}>
+      ${avatarMarkup(id)}
+    </label>`;
+  }).join("");
+  container.innerHTML = `
+    <div class="avatar-preview" aria-hidden="true">${avatarMarkup(value)}</div>
+    <details class="avatar-options">
+      <summary><span class="avatar-options-show">Ver personajes</span><span class="avatar-options-hide">Ocultar personajes</span></summary>
+      <div class="avatar-thumbnail-grid">${options}</div>
+    </details>`;
   const preview = container.querySelector(".avatar-preview");
   container.onchange = event => {
     const avatar = event.target.value;
@@ -1368,10 +1381,10 @@ function buildPersonalizedFeedback() {
       <strong>Estimado/a ${escapeHtml(nombre)}</strong> (${escapeHtml(grupo)} · ${escapeHtml(carrera || "Docente")} · ${escapeHtml(state.docente.asignatura || "Asignatura")}):
     </p>
     <p class="small-text" style="margin-bottom:8px;">
-      Durante tu recorrido por el <strong>Laboratorio de Proyectos</strong>, documentaste <strong>${nodosCount} misiones territoriales</strong> en Acatlán de Osorio, calibraste con éxito los <strong>3 escenarios de equilibrio socio-tecnológico</strong> y estructuraste la propuesta <strong>"${escapeHtml(state.matrix.titulo || "Proyecto Integrador")}"</strong> dirigida a <strong>${escapeHtml(state.matrix.actor || "la comunidad")}</strong> en <strong>${escapeHtml(state.matrix.comunidad || "la Mixteca Poblana")}</strong>, articulando sinergia con <strong>${escapeHtml(state.matrix.aliada || "otra carrera")}</strong>.
+      Durante tu recorrido por el <strong>Laboratorio de Proyectos</strong>, documentaste <strong>${nodosCount} misiones territoriales</strong> en Acatlán de Osorio, calibraste con éxito los <strong>3 escenarios de equilibrio socio-tecnológico</strong> y estructuraste la propuesta <strong>"${escapeHtml(state.matrix.titulo || "Proyecto Integrador")}"</strong> dirigida a <strong>${escapeHtml(state.matrix.actor || "la comunidad")}</strong> en <strong>${escapeHtml(state.matrix.comunidad || "la Mixteca Poblana")}</strong>${state.matrix.aliada ? `, con la colaboración de <strong>${escapeHtml(state.matrix.aliada)}</strong>` : ""}.
     </p>
     <p class="small-text" style="margin-bottom:8px;">
-      ${cuerpo ? `• <strong>Articulación con investigación:</strong> Al integrar el Cuerpo Académico <em>${escapeHtml(cuerpo)}</em>${hasRisk ? " y añadir tu matriz preventiva de riesgos" : ""}, tu propuesta cuenta con bases sólidas para trascender el semestre hacia producción académica aplicada.` : `• <strong>Proyección académica:</strong> Te sugerimos presentar esta matriz en tu próxima reunión de Academia para formalizar la rúbrica compartida con el docente aliado de tu grupo.`}
+      ${cuerpo ? `• <strong>Articulación con investigación:</strong> Al integrar el Cuerpo Académico <em>${escapeHtml(cuerpo)}</em>${hasRisk ? " y añadir tu matriz preventiva de riesgos" : ""}, tu propuesta cuenta con bases sólidas para trascender el semestre hacia producción académica aplicada.` : `• <strong>Proyección académica:</strong> Te sugerimos presentar esta matriz en tu próxima reunión de Academia para acordar cómo se evaluará el proyecto.`}
     </p>
     <p class="small-text" style="margin-bottom:0;">
       • <strong>Criterio de implementación:</strong> En el Foro del <strong>${escapeHtml(grupo)}</strong> compartiste tu propuesta bajo el enfoque de <em>"${escapeHtml(state.forum.goal)}"</em> y alcanzaste <strong>${quizCount} de 6 aciertos (${Math.round((quizCount / 6) * 100)}%)</strong> en la Auditoría de Viabilidad, demostrando preparación integral para guiar a tus estudiantes desde la línea base inicial hasta el arraigo profesional regional.
@@ -1456,7 +1469,7 @@ window.downloadWordTemplate = function(tipo) {
       <table border="1" cellspacing="0" cellpadding="8" style="width:100%;border-collapse:collapse;font-size:10.5pt;">
         <tr><td style="width:35%;background:#F1F5F9;font-weight:bold;color:#1B396A;">Proyecto Integrador:</td><td>${state.matrix.titulo || ""}</td></tr>
         <tr><td style="background:#F1F5F9;font-weight:bold;color:#1B396A;">Cuerpo Académico:</td><td>${cuerpoStr}</td></tr>
-        <tr><td style="background:#F1F5F9;font-weight:bold;color:#1B396A;">Carreras y Asignaturas Articuladas:</td><td>${state.docente.carrera || ""} / ${state.matrix.aliada || ""}</td></tr>
+        <tr><td style="background:#F1F5F9;font-weight:bold;color:#1B396A;">Carreras y Asignaturas Articuladas:</td><td>${[state.docente.carrera, state.matrix.aliada].filter(Boolean).map(escapeHtml).join(" / ")}</td></tr>
         <tr><td style="background:#F1F5F9;font-weight:bold;color:#1B396A;">Comunidad y Actor Receptor:</td><td>${state.matrix.comunidad || ""} — ${state.matrix.actor || ""}</td></tr>
         <tr><td style="background:#F1F5F9;font-weight:bold;color:#1B396A;">Integrantes del Equipo:</td><td><br/><br/></td></tr>
         <tr><td style="background:#F1F5F9;font-weight:bold;color:#1B396A;">Situación Inicial (Antes de intervenir):</td><td><br/><br/><br/></td></tr>
@@ -1473,7 +1486,7 @@ window.downloadWordTemplate = function(tipo) {
       </div>
       <p style="text-align:right;font-size:10.5pt;">Acatlán de Osorio, Puebla, a ____ de ______________ de 2026.</p>
       <p style="font-size:11pt;line-height:1.6;">
-        Por medio de la presente, el equipo estudiantil de las carreras de <strong>${state.docente.carrera || "____________________"}</strong> y <strong>${state.matrix.aliada || "____________________"}</strong> (Cuerpo Académico: <strong>${cuerpoStr}</strong>) formaliza el acuerdo de colaboración con <strong>${state.matrix.actor || "______________________________"}</strong>, ubicado en <strong>${state.matrix.comunidad || "____________________"}</strong>, para el desarrollo del proyecto titulado:
+        Por medio de la presente, el equipo estudiantil de <strong>${escapeHtml(state.docente.carrera || "____________________")}</strong>${state.matrix.aliada ? ` y <strong>${escapeHtml(state.matrix.aliada)}</strong>` : ""} (Cuerpo Académico: <strong>${cuerpoStr}</strong>) formaliza el acuerdo de colaboración con <strong>${state.matrix.actor || "______________________________"}</strong>, ubicado en <strong>${state.matrix.comunidad || "____________________"}</strong>, para el desarrollo del proyecto titulado:
       </p>
       <div style="background:#EFF6FF;border-left:4px solid #1B396A;padding:10px 14px;font-weight:bold;color:#1B396A;margin:12px 0;">
         "${state.matrix.titulo || "Título del Proyecto Integrador"}"

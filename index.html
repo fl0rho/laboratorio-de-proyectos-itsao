@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=cierre7" />
+  <link rel="stylesheet" href="styles.css?v=matriz8" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <style>
@@ -588,7 +588,7 @@
           <span class="sub-tag">Presentación</span>
           <h3>De la intención pedagógica al instrumento planeador</h3>
           <p class="small-text">
-            Este módulo constituye el núcleo creativo del curso. Aquí traducirás tus hallazgos territoriales en una <strong>Matriz de Transversalidad Situada</strong> lista para presentarse ante tu Academia y Cuerpo Académico. Un proyecto socio-tecnológico sólido vincula al menos dos programas educativos, define un actor receptor concreto en la Mixteca y establece indicadores cuantitativos verificables.
+            Este módulo constituye el núcleo creativo del curso. Aquí traducirás tus hallazgos territoriales en una <strong>Matriz de Transversalidad Situada</strong> lista para presentarse ante tu Academia y Cuerpo Académico. Define con quién trabajarás en la Mixteca y cómo medirás los resultados. Si ya identificaste otra carrera que pueda aportar al proyecto, puedes incluirla en la matriz.
           </p>
         </div>
         <div class="card">
@@ -630,7 +630,7 @@
           <div id="imported-notes-banner" class="info-box hidden"></div>
 
           <fieldset>
-            <legend>A. Datos Institucionales y Diagnóstico Territorial (25%)</legend>
+            <legend>A. Datos Institucionales y Diagnóstico Territorial</legend>
             <label>
               <span>Cuerpo Académico al que pertenece el docente (editable si aplica)</span>
               <input type="text" id="mx-cuerpo-academico" placeholder="Ej. CA-ITSAO-01 Innovación y Desarrollo Regional" />
@@ -650,16 +650,16 @@
           </fieldset>
 
           <fieldset>
-            <legend>B. Articulación Curricular Transversal (25%)</legend>
+            <legend>B. Articulación Curricular Transversal (opcional)</legend>
             <div class="grid-2">
               <label>
                 <span>Carrera y Asignatura Líder</span>
                 <input type="text" id="mx-lider" readonly />
               </label>
               <label>
-                <span>Carrera Aliada (Sinergia Curricular) *</span>
+                <span>Carrera Aliada (Sinergia Curricular) · Opcional</span>
                 <select id="mx-aliada">
-                  <option value="">Selecciona carrera aliada...</option>
+                  <option value="">Por definir</option>
                   <option value="Ingeniería Industrial">Ingeniería Industrial</option>
                   <option value="Ingeniería Electrónica">Ingeniería Electrónica</option>
                   <option value="Ingeniería Informática">Ingeniería Informática</option>
@@ -672,13 +672,13 @@
               </label>
             </div>
             <label>
-              <span>Asignatura aliada y aportación técnica específica *</span>
+              <span>Asignatura aliada y aportación técnica específica</span>
               <input type="text" id="mx-aporte-aliada" placeholder="Ej. Costos Empresariales (Contador Público): determinación de punto de equilibrio y régimen fiscal" />
             </label>
           </fieldset>
 
           <fieldset>
-            <legend>C. Solución Propuesta e Indicadores Medibles (50%)</legend>
+            <legend>C. Solución Propuesta e Indicadores Medibles</legend>
             <label>
               <span>Título del Proyecto Integrador *</span>
               <input type="text" id="mx-titulo" placeholder="Ej. Sistema híbrido de deshidratación solar y comercialización directa de pitaya" />
@@ -737,10 +737,9 @@
           <div class="progress-track-light mb-12"><div class="progress-fill-guinda" id="matrix-progress-bar"></div></div>
 
           <ul class="checklist" id="matrix-checklist">
-            <li id="chk-actor"><strong>25%</strong> · Actor comunitario y diagnóstico situado</li>
-            <li id="chk-trans"><strong>25%</strong> · Articulación real entre al menos 2 carreras</li>
-            <li id="chk-kpi"><strong>25%</strong> · 2 indicadores cuantitativos medibles (con cifras/%)</li>
-            <li id="chk-arraigo"><strong>25%</strong> · Título y estrategia explícita de arraigo local</li>
+            <li id="chk-actor">Actor comunitario y diagnóstico situado</li>
+            <li id="chk-kpi">2 indicadores cuantitativos medibles (con cifras/%)</li>
+            <li id="chk-arraigo">Título y estrategia explícita de arraigo local</li>
           </ul>
 
           <hr />
@@ -777,7 +776,7 @@
 
       <div class="module-footer">
         <button type="button" class="btn-ghost" data-goto="mod2">&larr; Volver al Simulador</button>
-        <button type="button" class="btn-primary" id="btn-to-mod4" disabled>Alcanza 100% en la Matriz para continuar al Foro &rarr;</button>
+        <button type="button" class="btn-primary" id="btn-to-mod4" disabled>Completa la matriz para continuar al Foro &rarr;</button>
       </div>
     </section>
 
@@ -1189,6 +1188,6 @@
     <button type="submit" class="btn-primary">Listo</button>
   </form>
 </dialog>
-<script src="app.js?v=cierre7"></script>
+<script src="app.js?v=matriz8"></script>
 </body>
 </html>
