@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=perfil6" />
+  <link rel="stylesheet" href="styles.css?v=cierre7" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <style>
@@ -103,29 +103,15 @@
       .thanks-visual-grid { grid-template-columns: 1fr; text-align: center; }
     }
     .thanks-photo-wrap {
-      position: relative;
       border-radius: 12px;
       overflow: hidden;
       border: 2px solid rgba(255,255,255,0.28);
       box-shadow: 0 10px 24px rgba(0,0,0,0.22);
     }
     .thanks-photo-wrap img {
-      width: 100%;
-      height: 210px;
-      object-fit: cover;
       display: block;
-    }
-    .thanks-photo-badge {
-      position: absolute;
-      bottom: 8px;
-      left: 8px;
-      right: 8px;
-      background: rgba(27, 57, 106, 0.88);
-      color: #fff;
-      font-size: 0.76rem;
-      font-weight: 700;
-      padding: 5px 10px;
-      border-radius: 6px;
+      width: 100%;
+      height: auto;
     }
     .feedback-personal-box {
       background: linear-gradient(135deg, #EFF6FF 0%, #FFFBEB 100%);
@@ -201,6 +187,7 @@
             <button type="button" id="profile-settings">Configuración de accesibilidad</button>
             <button type="button" id="profile-change-avatar">Cambiar foto de perfil</button>
             <button type="button" data-goto="mod0">Editar mi registro</button>
+            <button type="button" id="profile-photo-credits">Créditos de las fotografías</button>
           </div>
         </details>
         <div class="progress-pill" title="Avance global del curso">
@@ -978,8 +965,30 @@
 
       <section class="card cierre-reflexion mb-20" aria-labelledby="cierre-reflexion-title">
         <h3 id="cierre-reflexion-title">Del proyecto docente al compromiso de tus estudiantes</h3>
-        <p>Ya casi llegamos al final del curso. Identificaste una necesidad de Acatlán, diseñaste una propuesta, buscaste aliados y revisaste si tu proyecto era viable. Ahora toca preparar la primera conversación con tus estudiantes.</p>
-        <p>¿Qué historia, visita o conversación con alguien de la comunidad les ayudaría a entender el problema y a mirar su propia responsabilidad? Piensa cómo escucharían a las personas involucradas y qué primera acción podrían acordar con ellas.</p>
+        <p>Ya casi llegamos al final. En el laboratorio identificaste una necesidad de Acatlán, diseñaste una propuesta, buscaste aliados y revisaste su viabilidad. Ahora piensa cómo presentarás ese reto a tus estudiantes para que comprendan a quién afecta, por qué vale la pena atenderlo y qué decisiones pueden tomar como equipo.</p>
+
+        <h4>De la primera conversación a la primera acción</h4>
+        <ol class="cierre-reflexion-pasos">
+          <li>
+            <strong>Haz que el problema sea cercano</strong>
+            <p>Empieza con una pregunta, una fotografía o un testimonio compartido con permiso. Pide al grupo que diga qué reconoce de su localidad, qué supone y qué necesitaría averiguar antes de proponer una solución.</p>
+          </li>
+          <li>
+            <strong>Escuchen a quienes viven el problema</strong>
+            <p>Elijan con quién hablar y preparen preguntas abiertas. Después, comparen lo que escucharon con su idea inicial. ¿Qué conservarían y qué cambiarían para responder a lo que la comunidad considera prioritario?</p>
+          </li>
+          <li>
+            <strong>Acuerden una tarea que puedan cumplir</strong>
+            <p>Definan con quién colaborarán, dónde harán la primera prueba, qué recursos tienen y qué fecha es viable. Repartan responsabilidades y acuerden qué observarán para decidir si vale la pena continuar o ajustar la propuesta.</p>
+          </li>
+        </ol>
+
+        <div class="cierre-reflexion-ejemplo">
+          <h4>Ejemplo en el aula · Captación de lluvia</h4>
+          <p>Si tu propuesta parte del nodo de agua, pregunta al grupo «Si pudiéramos captar lluvia en la escuela, ¿qué necesidad del plantel atenderíamos primero?». Los equipos podrían conversar con el personal de mantenimiento, identificar dónde sería viable captar agua y acordar un registro que les permita comparar dos opciones. Después presentarían los resultados a la misma persona y decidirían juntos si conviene hacer una prueba piloto.</p>
+        </div>
+
+        <p class="cierre-reflexion-consigna"><strong>Antes de pasar al Puente Pedagógico, escribe tu primer acuerdo.</strong> ¿Con quién queremos colaborar? ¿Dónde y cuándo daremos el primer paso? ¿Qué resultados compartiremos con la comunidad?</p>
       </section>
       <div class="card mb-20">
         <span class="sub-tag">Parte 1 · El Puente Pedagógico</span>
@@ -1106,13 +1115,6 @@
           </div>
           <div class="thanks-photo-wrap">
             <img id="closing-montage" src="acatlan-cierre.webp" loading="lazy" width="640" height="408" alt="Fotografías del quiosco, el mercado y la parroquia de Acatlán de Osorio" />
-            <button type="button" id="closing-motion" class="btn-secondary btn-sm">Reproducir montaje</button>
-            <div class="thanks-photo-badge">Del aula a la comunidad · Proyectos con impacto en la Mixteca</div>
-            <div class="photo-credits">Fotos de AlejandroLinaresGarcia en Wikimedia Commons. Montaje con recortes y transiciones. El avatar del quiosco es un recorte de la primera foto.
-              <a href="https://commons.wikimedia.org/wiki/File:AcatlanPuebla001.jpg">Quiosco</a> ·
-              <a href="https://commons.wikimedia.org/wiki/File:AcatlanPuebla037.jpg">Mercado</a> ·
-              <a href="https://commons.wikimedia.org/wiki/File:AcatlanPuebla003.jpg">Parroquia</a> ·
-              <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></div>
           </div>
         </div>
       </div>
@@ -1172,6 +1174,14 @@
     </section>
   </main>
 
+<template id="photo-credit-content">
+  <p>Fotografías de AlejandroLinaresGarcia en Wikimedia Commons, con licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. El montaje combina recortes y transiciones. El avatar del quiosco usa un recorte de la primera imagen.</p>
+  <ul class="photo-credit-links">
+    <li><a href="https://commons.wikimedia.org/wiki/File:AcatlanPuebla001.jpg">Quiosco</a></li>
+    <li><a href="https://commons.wikimedia.org/wiki/File:AcatlanPuebla037.jpg">Mercado</a></li>
+    <li><a href="https://commons.wikimedia.org/wiki/File:AcatlanPuebla003.jpg">Parroquia</a></li>
+  </ul>
+</template>
 <dialog id="profile-dialog" aria-labelledby="profile-dialog-title">
   <form method="dialog" class="form-stack">
     <h2 id="profile-dialog-title"></h2>
@@ -1179,6 +1189,6 @@
     <button type="submit" class="btn-primary">Listo</button>
   </form>
 </dialog>
-<script src="app.js?v=perfil6"></script>
+<script src="app.js?v=cierre7"></script>
 </body>
 </html>

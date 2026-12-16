@@ -1133,10 +1133,16 @@ function forumAuthor(record) {
   return { name: raw.slice(0, marker.index), avatar: record.avatar ?? marker[1] };
 }
 function avatarPicker(container, value, onChange) {
-  container.innerHTML = `<label><input type="radio" name="${container.id}" value="" aria-label="Silueta predeterminada" ${validAvatar(value) ? "" : "checked"}>${avatarMarkup("")}</label>` + avatarNames.map((name, index) => `<label>
+  container.innerHTML = `<div class="avatar-preview" aria-hidden="true">${avatarMarkup(value)}</div>
+    <label><input type="radio" name="${container.id}" value="" aria-label="Silueta predeterminada" ${validAvatar(value) ? "" : "checked"}>${avatarMarkup("")}</label>` + avatarNames.map((name, index) => `<label>
     <input type="radio" name="${container.id}" value="${index}" aria-label="${name}" ${String(index) === String(value) ? "checked" : ""}>
     ${avatarMarkup(index)}</label>`).join("");
-  container.onchange = event => onChange(event.target.value);
+  const preview = container.querySelector(".avatar-preview");
+  container.onchange = event => {
+    const avatar = event.target.value;
+    preview.innerHTML = avatarMarkup(avatar);
+    onChange(avatar);
+  };
 }
 function refreshProfile() {
   const {nombre, avatar} = state.docente;
@@ -1182,21 +1188,19 @@ function initProfileTools() {
   try { prefs = JSON.parse(localStorage.getItem(STORAGE_KEY+"-accesibilidad")) || {}; } catch {}
   const systemMotion = matchMedia("(prefers-reduced-motion: reduce)");
   const montage = document.getElementById("closing-montage");
-  const motionButton = document.getElementById("closing-motion");
-  let montagePlaying;
-  function setMontage(play) {
-    montagePlaying = play;
-    montage.src = play ? "acatlan-cierre.gif" : "acatlan-cierre.webp";
-    motionButton.textContent = play ? "Pausar montaje" : "Reproducir montaje";
-  }
   function applyPrefs() {
+    const reduceMotion = !!prefs.motion || systemMotion.matches;
     document.documentElement.classList.toggle("course-large", !!prefs.large);
-    document.documentElement.classList.toggle("course-motion", !!prefs.motion || systemMotion.matches);
-    setMontage(!prefs.motion && !systemMotion.matches);
+    document.documentElement.classList.toggle("course-motion", reduceMotion);
+    const montageSource = reduceMotion ? "acatlan-cierre.webp" : "acatlan-cierre.gif";
+    if (montage.getAttribute("src") !== montageSource) montage.src = montageSource;
   }
-  motionButton.onclick = () => setMontage(!montagePlaying);
   systemMotion.addEventListener("change", applyPrefs);
   applyPrefs();
+  document.getElementById("profile-photo-credits").onclick = () => {
+    content.replaceChildren(document.getElementById("photo-credit-content").content.cloneNode(true));
+    openPanel("Créditos de las fotografías");
+  };
   document.getElementById("profile-settings").onclick = () => {
     content.innerHTML = '<label class="profile-setting"><input type="checkbox" value="large"> Texto más grande</label><label class="profile-setting"><input type="checkbox" value="motion"> Reducir animaciones y pausar el montaje</label>';
     for (const input of content.querySelectorAll("input")) {
