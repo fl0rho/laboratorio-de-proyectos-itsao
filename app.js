@@ -1168,6 +1168,7 @@ function initProfileTools() {
   selectedAvatar = validAvatar(state.docente.avatar) ? String(state.docente.avatar) : "";
   const registration = document.getElementById("registration-avatars");
   const menu = document.getElementById("profile-menu");
+  const popover = menu.querySelector(".profile-popover");
   const panel = document.getElementById("profile-dialog");
   const content = document.getElementById("profile-dialog-content");
   const renderRegistration = () => avatarPicker(registration, selectedAvatar, id => { selectedAvatar = id; });
@@ -1178,7 +1179,25 @@ function initProfileTools() {
   };
   renderRegistration();
   refreshProfile();
-  menu.addEventListener("toggle", () => { if (menu.open) refreshProfile(); });
+  function positionProfilePopover() {
+    if (!menu.open) return;
+    const gap = 8;
+    const anchor = menu.parentElement.getBoundingClientRect();
+    const height = popover.offsetHeight;
+    const below = anchor.bottom + gap;
+    const above = anchor.top - height - gap;
+    const lastVisibleTop = document.documentElement.clientHeight - height - gap;
+    const top = below > lastVisibleTop && above >= gap
+      ? above
+      : Math.max(gap, Math.min(below, lastVisibleTop));
+    popover.style.top = `${top - anchor.top}px`;
+  }
+  menu.addEventListener("toggle", () => {
+    if (!menu.open) return;
+    refreshProfile();
+    positionProfilePopover();
+  });
+  window.addEventListener("resize", positionProfilePopover);
   menu.addEventListener("keydown", event => {
     if (event.key === "Escape" && menu.open) {
       menu.open = false;

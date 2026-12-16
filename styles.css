@@ -95,7 +95,14 @@ h1, h2, h3, h4 { font-family: 'Montserrat', sans-serif; color: var(--tecnm-azul)
 .step-label { text-align: left; font-size: 0.76rem; font-weight: 600; line-height: 1.15; transition: filter 0.45s ease; }
 .step-label small { display: block; font-size: 0.66rem; opacity: 0.8; font-weight: 400; }
 
-.topbar-actions { display: flex; align-items: center; gap: 10px; }
+.topbar-actions {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  max-inline-size: 100%;
+}
 .progress-pill { display: flex; align-items: center; gap: 8px; font-size: 0.8rem; font-weight: 700; }
 .progress-track { width: 64px; height: 8px; background: rgba(255,255,255,0.25); border-radius: 99px; overflow: hidden; }
 .progress-fill { height: 100%; width: 0%; background: #34D399; transition: width 0.3s ease; }
@@ -670,10 +677,27 @@ a-scene { width: 100%; height: 100%; }
 .avatar-picker .avatar-preview .avatar-art { width:clamp(6rem, 22vw, 8rem); height:clamp(6rem, 22vw, 8rem); box-shadow:0 0 0 4px #fff, 0 0 0 5px #b5d0ce; }
 .avatar-preview .avatar-art:not(.avatar-neutral) { background-image:url("avatares-vista.webp"); }
 .avatar-picker label:has(:checked) .avatar-art { outline:2px solid #196e69; outline-offset:3px; }
-.profile-menu { position:relative; }
 .profile-menu summary { list-style:none; cursor:pointer; }
 .profile-menu summary::-webkit-details-marker { display:none; }
-.profile-popover { position:absolute; right:0; top:calc(100% + 8px); width:min(16rem,84vw); z-index:30; display:grid; gap:.35rem; background:white; color:#172a3d; padding:.8rem; box-shadow:0 10px 30px #102b4550; border:1px solid #c6d6e1; border-radius:.7rem; }
+.profile-popover {
+  position: absolute;
+  inset-inline-start: 0;
+  top: calc(100% + 8px);
+  inline-size: min(16rem, 100%);
+  max-block-size: min(55vh, 24rem);
+  max-block-size: min(55dvh, 24rem);
+  overflow: auto;
+  overflow-wrap: anywhere;
+  z-index: 30;
+  display: grid;
+  gap: .35rem;
+  background: white;
+  color: #172a3d;
+  padding: .8rem;
+  box-shadow: 0 10px 30px #102b4550;
+  border: 1px solid #c6d6e1;
+  border-radius: .7rem;
+}
 .profile-popover button { text-align:left; padding:.45rem; background:#edf5f7; color:#172a3d; border:0; border-radius:.3rem; cursor:pointer; }
 #profile-dialog { width:min(33rem,calc(100% - 2rem)); margin:auto; padding:1.4rem; border:1px solid #a6b9ca; border-radius:1rem; color:#172a3d; background:#fff; }
 #profile-dialog::backdrop { background:#10283eaa; }
@@ -684,18 +708,9 @@ html.course-motion *,html.course-motion *::before,html.course-motion *::after { 
 .forum-comment-item .avatar-art { transform:scale(.78); margin-inline-end:-.25rem; }
 .cierre-reflexion { border-inline-start:.28rem solid #217570; background:#f1f8f7; }
 .cierre-reflexion > p { margin-top:.65rem; max-width:75ch; }
-.cierre-reflexion > h4 { margin-top:1.3rem; }
-.cierre-reflexion-pasos { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1rem 1.75rem; padding:1rem 0 0 1.3rem; }
-.cierre-reflexion-pasos li::marker { color:#17615e; font-weight:750; }
-.cierre-reflexion-pasos strong { display:block; margin-bottom:.35rem; }
-.cierre-reflexion-pasos p { font-size:.94rem; }
-.cierre-reflexion-ejemplo { background:#fff; border:1px solid #cadee1; border-radius:8px; padding:1rem; margin-top:1.25rem; }
-.cierre-reflexion-ejemplo p { margin-top:.45rem; max-width:75ch; }
-.cierre-reflexion .cierre-reflexion-consigna { margin-top:1rem; }
+.puente-ejemplo { background:#f1f8f7; border:1px solid #cadee1; border-radius:8px; padding:1rem; margin-top:1.25rem; }
+.puente-ejemplo p { margin-top:.45rem; max-width:75ch; }
 .photo-credit-links { padding-left:1.25rem; margin-top:.5rem; }
-@media (max-width:800px) {
-  .cierre-reflexion-pasos { grid-template-columns:1fr; gap:.8rem; }
-}
 
 .avatar-neutral { position:relative; overflow:hidden; background:radial-gradient(circle at 35% 12%,#f3faff,#c0d7e9 69%,#8dacc7); box-shadow:inset 0 0 0 1px #9ab4c8; }
 .avatar-neutral::before,.avatar-neutral::after { content:""; position:absolute; left:50%; transform:translateX(-50%); background:linear-gradient(140deg,#ffffffee,#a8bfdbbd 72%); border:1px solid #91aec7; }
