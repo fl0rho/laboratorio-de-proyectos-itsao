@@ -1109,20 +1109,28 @@ function renderForumPosts() {
   });
 }
 
-const avatarNames = ["Retrato 1", "Retrato 2", "Retrato 3", "Retrato 4", "Retrato 5", "Sombrero de palma", "Jarrito de barro", "Palanqueta", "Jamoncillo", "Quiosco de Acatlán"];
-const validAvatar = value => /^[0-9]$/.test(String(value ?? ""));
+const avatarNames = [
+  "Retrato 1", "Retrato 2", "Retrato 3", "Retrato 4", "Retrato 5",
+  "Sombrero de palma", "Jarrito de barro", "Palanqueta", "Jamoncillo", "Quiosco de Acatlán",
+  "Docente con lentes morados", "Estudiante con gafas de laboratorio", "Mujer con blusa de girasoles",
+  "Hombre de bigote canoso", "Pitaya", "Árbol de la vida de barro", "Comal con tortillas", "Mango",
+  "Colibrí", "Maguey", "Atardecer en la Mixteca", "Papel picado"
+];
+const validAvatar = value => /^(0|[1-9]\d*)$/.test(String(value ?? "")) && Number(value) < avatarNames.length;
 let selectedAvatar = "";
 
 function avatarMarkup(value) {
-  return validAvatar(value)
-    ? `<span class="avatar-art" style="--avatar-index:${value}" aria-hidden="true"></span>`
-    : `<span class="avatar-art avatar-neutral" aria-hidden="true"></span>`;
+  if (!validAvatar(value)) return '<span class="avatar-art avatar-neutral" aria-hidden="true"></span>';
+  const index = Number(value);
+  const column = index % 11;
+  const row = Math.floor(index / 11);
+  return `<span class="avatar-art" style="--avatar-column:${column};--avatar-row:${row}" aria-hidden="true"></span>`;
 }
 function forumAuthor(record) {
   const raw = String(record.autor || "");
-  const marker = raw.match(/ \[avatar:([0-9])\]$/);
-  const name = marker ? raw.slice(0, marker.index) : raw;
-  return { name, avatar: record.avatar ?? marker?.[1] };
+  const marker = raw.match(/ \[avatar:([0-9]+)\]$/);
+  if (!marker || !validAvatar(marker[1])) return { name: raw, avatar: record.avatar };
+  return { name: raw.slice(0, marker.index), avatar: record.avatar ?? marker[1] };
 }
 function avatarPicker(container, value, onChange) {
   container.innerHTML = `<label><input type="radio" name="${container.id}" value="" aria-label="Silueta predeterminada" ${validAvatar(value) ? "" : "checked"}>${avatarMarkup("")}</label>` + avatarNames.map((name, index) => `<label>
