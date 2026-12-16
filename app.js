@@ -1125,7 +1125,7 @@ function forumAuthor(record) {
   return { name, avatar: record.avatar ?? marker?.[1] };
 }
 function avatarPicker(container, value, onChange) {
-  container.innerHTML = `<label title="Silueta predeterminada"><input type="radio" name="${container.id}" value="" aria-label="Silueta predeterminada" ${validAvatar(value) ? "" : "checked"}>${avatarMarkup("")}</label>` + avatarNames.map((name, index) => `<label title="${name}">
+  container.innerHTML = `<label><input type="radio" name="${container.id}" value="" aria-label="Silueta predeterminada" ${validAvatar(value) ? "" : "checked"}>${avatarMarkup("")}</label>` + avatarNames.map((name, index) => `<label>
     <input type="radio" name="${container.id}" value="${index}" aria-label="${name}" ${String(index) === String(value) ? "checked" : ""}>
     ${avatarMarkup(index)}</label>`).join("");
   container.onchange = event => onChange(event.target.value);
