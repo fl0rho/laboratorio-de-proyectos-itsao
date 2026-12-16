@@ -1061,12 +1061,12 @@ function renderForumPosts() {
     const author = forumAuthor(post);
     const commentsHtml = (post.comments || []).map(comment => {
       const person = forumAuthor(comment);
-      return `<div class="forum-comment-item">${avatarMarkup(person.avatar, person.name)}<span><strong>${escapeHtml(person.name)}</strong> ${escapeHtml(comment.texto)}</span></div>`;
+      return `<div class="forum-comment-item">${avatarMarkup(person.avatar)}<span><strong>${escapeHtml(person.name)}</strong> ${escapeHtml(comment.texto)}</span></div>`;
     }).join("");
 
     div.innerHTML = `
       <div class="forum-post-header">
-        <div class="forum-post-author">${avatarMarkup(author.avatar,author.name)}<div>
+        <div class="forum-post-author">${avatarMarkup(author.avatar)}<div>
           <strong>${escapeHtml(post.titulo)}</strong>
           <div class="small-text muted">${escapeHtml(author.name)} · ${escapeHtml(post.carrera)} (${escapeHtml(post.asignatura)})</div>
           <div class="small-text muted"><em>Cuerpo Académico:</em> ${escapeHtml(post.cuerpoAcademico || "No especificado")}</div>
@@ -1109,36 +1109,36 @@ function renderForumPosts() {
   });
 }
 
-const avatarNames = ["Elvira", "Julián", "Marina", "Mateo", "Rosa"];
-const validAvatar = value => /^[0-4]$/.test(String(value ?? ""));
-let selectedAvatar = "0";
+const avatarNames = ["Retrato 1", "Retrato 2", "Retrato 3", "Retrato 4", "Retrato 5", "Sombrero de palma", "Jarrito de barro", "Palanqueta", "Jamoncillo", "Quiosco de Acatlán"];
+const validAvatar = value => /^[0-9]$/.test(String(value ?? ""));
+let selectedAvatar = "";
 
-function avatarMarkup(value, name = "") {
+function avatarMarkup(value) {
   return validAvatar(value)
     ? `<span class="avatar-art" style="--avatar-index:${value}" aria-hidden="true"></span>`
-    : `<span class="avatar-art avatar-neutral" aria-hidden="true">${escapeHtml(String(name).trim()[0] || "·")}</span>`;
+    : `<span class="avatar-art avatar-neutral" aria-hidden="true"></span>`;
 }
 function forumAuthor(record) {
   const raw = String(record.autor || "");
-  const marker = raw.match(/ \[avatar:([0-4])\]$/);
+  const marker = raw.match(/ \[avatar:([0-9])\]$/);
   const name = marker ? raw.slice(0, marker.index) : raw;
   return { name, avatar: record.avatar ?? marker?.[1] };
 }
 function avatarPicker(container, value, onChange) {
-  container.innerHTML = avatarNames.map((name, index) => `<label>
-    <input type="radio" name="${container.id}" value="${index}" ${String(index) === String(value) ? "checked" : ""}>
-    ${avatarMarkup(index)}<span>${name}</span></label>`).join("");
+  container.innerHTML = `<label title="Silueta predeterminada"><input type="radio" name="${container.id}" value="" aria-label="Silueta predeterminada" ${validAvatar(value) ? "" : "checked"}>${avatarMarkup("")}</label>` + avatarNames.map((name, index) => `<label title="${name}">
+    <input type="radio" name="${container.id}" value="${index}" aria-label="${name}" ${String(index) === String(value) ? "checked" : ""}>
+    ${avatarMarkup(index)}</label>`).join("");
   container.onchange = event => onChange(event.target.value);
 }
 function refreshProfile() {
   const {nombre, avatar} = state.docente;
   document.getElementById("profile-menu").classList.toggle("hidden", !nombre);
-  document.getElementById("profile-avatar").innerHTML = avatarMarkup(avatar, nombre);
+  document.getElementById("profile-avatar").innerHTML = avatarMarkup(avatar);
   document.getElementById("profile-name").textContent = nombre || "";
   document.getElementById("profile-progress").textContent = "Avance del curso · " + document.getElementById("global-progress-text").textContent;
 }
 function initProfileTools() {
-  selectedAvatar = validAvatar(state.docente.avatar) ? String(state.docente.avatar) : "0";
+  selectedAvatar = validAvatar(state.docente.avatar) ? String(state.docente.avatar) : "";
   const registration = document.getElementById("registration-avatars");
   const menu = document.getElementById("profile-menu");
   const panel = document.getElementById("profile-dialog");
@@ -1152,6 +1152,12 @@ function initProfileTools() {
   renderRegistration();
   refreshProfile();
   menu.addEventListener("toggle", () => { if (menu.open) refreshProfile(); });
+  menu.addEventListener("keydown", event => {
+    if (event.key === "Escape" && menu.open) {
+      menu.open = false;
+      menu.querySelector("summary").focus();
+    }
+  });
   document.addEventListener("click", event => { if (!menu.contains(event.target)) menu.open = false; });
   document.getElementById("profile-change-avatar").onclick = () => {
     content.innerHTML = '<div id="profile-avatar-options" class="avatar-picker" role="group" aria-label="Fotos de perfil"></div>';
