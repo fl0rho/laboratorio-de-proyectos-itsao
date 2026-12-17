@@ -1,45 +1,6 @@
 const STORAGE_KEY = "itsao_transversalidad_v5";
 const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxqqX9fHscibVYwOB0uyBEyiG3NwgvwnVhLfdIZUle00JL66Nrwk8nJTxR82iGj68yH/exec";
 
-const DEFAULT_FORUM_POSTS_BY_GROUP = {
-  "Grupo 1": [
-    {
-      id: "seed-g1-1",
-      grupo: "Grupo 1",
-      autor: "Dr. Carlos Ramírez Mendoza",
-      cuerpoAcademico: "CA-ITSAO-02 Sistemas Productivos Sustentables",
-      carrera: "Ingeniería Industrial",
-      asignatura: "Estudio del Trabajo II",
-      aliada: "Ingeniería en Industrias Alimentarias",
-      titulo: "Optimización de tiempos y secado higiénico de pitaya en San Bernardo",
-      objetivo: "Contacto con el área aliada elegida",
-      mensaje: "Buscamos docente del Grupo 1 de Industrias Alimentarias para validar curvas de deshidratación y parámetros de inocuidad. Nosotros aportamos balanceo de líneas y distribución de planta.",
-      fecha: "Ejemplo guía · Grupo 1",
-      isUser: false,
-      comments: [
-        { autor: "Mtra. Elena Vázquez (Alimentarias)", texto: "Nos interesa sumar a nuestro grupo de Tecnología de Frutas y Hortalizas en semana 3." }
-      ]
-    }
-  ],
-  "Grupo 2": [
-    {
-      id: "seed-g2-1",
-      grupo: "Grupo 2",
-      autor: "Mtra. Sofía Herrera Castillo",
-      cuerpoAcademico: "CA-ITSAO-04 Gestión e Innovación Empresarial",
-      carrera: "Ingeniería en Gestión Empresarial",
-      asignatura: "Plan de Negocios",
-      aliada: "Ingeniería Informática",
-      titulo: "Catálogo digital y costos reales para talleres de barro policromado",
-      objetivo: "Explorar alianza con un área diferente",
-      mensaje: "Inicialmente pensamos solo en una tienda web, pero estamos abiertos a colaborar con colegas del Grupo 2 de Contador Público o Informática para integrar inventarios y facturación simplificada.",
-      fecha: "Ejemplo guía · Grupo 2",
-      isUser: false,
-      comments: []
-    }
-  ]
-};
-
 const state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
   docente: { nombre: "", correo: "", grupo: "", carrera: "", otraCarrera: "", cuerpoAcademico: "", asignatura: "" },
   visitedNodes: {},
@@ -64,11 +25,7 @@ const state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
     published: false,
     goal: "Contacto con el área aliada elegida",
     pitch: "",
-    altArea: "",
-    postsByGroup: {
-      "Grupo 1": DEFAULT_FORUM_POSTS_BY_GROUP["Grupo 1"],
-      "Grupo 2": DEFAULT_FORUM_POSTS_BY_GROUP["Grupo 2"]
-    }
+    altArea: ""
   },
   quizSolved: {},
   quizWrong: {}
@@ -81,28 +38,17 @@ if (!state.matrix.cuerpoAcademico) state.matrix.cuerpoAcademico = "";
 if (!state.matrix.riesgoDesc) state.matrix.riesgoDesc = "";
 if (!state.matrix.riesgoNivel) state.matrix.riesgoNivel = "";
 if (!state.matrix.riesgoMitigacion) state.matrix.riesgoMitigacion = "";
-if (!state.forum || !state.forum.postsByGroup) {
-  state.forum = {
-    published: false,
-    goal: "Contacto con el área aliada elegida",
-    pitch: "",
-    altArea: "",
-    postsByGroup: {
-      "Grupo 1": DEFAULT_FORUM_POSTS_BY_GROUP["Grupo 1"],
-      "Grupo 2": DEFAULT_FORUM_POSTS_BY_GROUP["Grupo 2"]
-    }
-  };
-}
+state.forum ||= {published:false, goal:"", pitch:"", altArea:""};
 
 // Detectar si se abrió con ?grupo=1 o ?grupo=2 en la URL
 const urlGrupoParam = new URLSearchParams(window.location.search).get("grupo");
 let forcedGroupFromUrl = "";
 if (urlGrupoParam === "1" || urlGrupoParam === "Grupo 1") {
   forcedGroupFromUrl = "Grupo 1";
-  state.docente.grupo = "Grupo 1";
+  if (!state.docente.nombre) state.docente.grupo = "Grupo 1";
 } else if (urlGrupoParam === "2" || urlGrupoParam === "Grupo 2") {
   forcedGroupFromUrl = "Grupo 2";
-  state.docente.grupo = "Grupo 2";
+  if (!state.docente.nombre) state.docente.grupo = "Grupo 2";
 }
 
 function getActiveGroup() {
@@ -180,85 +126,110 @@ async function syncToGoogleSheet(evento = "avance") {
   }
 }
 
-// Envío específico de publicaciones y comentarios del Foro a la hoja "Foro" filtrada por grupo
-async function sendForumRecordToCloud(record) {
-  if (!APPS_SCRIPT_URL) return;
-  try {
-    await fetch(APPS_SCRIPT_URL, {
-      method: "POST",
-      mode: "no-cors",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify(record)
-    });
-  } catch (err) {
-    // Respaldo local conservado si no hay conexión
-  }
+const FORUM_API_URL = window.ITSAO_FORUM_API || "";
+let forumPosts = [];
+let forumScope = null;
+let forumAuthorized = false;
+let forumReading = false;
+let forumWriting = false;
+let forumWriteRevision = 0;
+const forumReplies = new Map();
+
+function getForumScope() {
+  const email = (state.docente.correo || "").trim().toLowerCase();
+  const grupo = getActiveGroup();
+  const codeKey = STORAGE_KEY + "-foro-codigo-" + grupo;
+  const identityKey = STORAGE_KEY + "-foro-autor-" + grupo + "-" + email;
+  return {
+    grupo, codeKey, identityKey,
+    codigo: sessionStorage.getItem(codeKey) || "",
+    nombre: state.docente.nombre || ""
+  };
 }
 
-// Descarga las publicaciones y comentarios exclusivamente del grupo del docente
-let forumRequestPending = false;
-async function fetchGroupForumPosts() {
-  if (forumRequestPending) return;
-  const connection = document.getElementById("forum-connection");
-  const grupo = getActiveGroup();
-  const groupChip = document.getElementById("m4-group-chip");
-  const inlineLabel = document.getElementById("forum-group-inline");
-  const boardLabel = document.getElementById("forum-board-group-label");
-  if (groupChip) groupChip.textContent = `Espacio exclusivo: ${grupo}`;
-  if (inlineLabel) inlineLabel.textContent = grupo;
-  if (boardLabel) boardLabel.textContent = grupo;
+function sameForumScope(a, b) {
+  return a && a.identityKey === b.identityKey && a.codigo === b.codigo && a.nombre === b.nombre;
+}
 
-  if (!APPS_SCRIPT_URL) {
-    renderForumPosts();
+function forumIdentity(scope, create = false) {
+  const saved = localStorage.getItem(scope.identityKey);
+  if (saved) return JSON.parse(saved);
+  if (!create) return null;
+  const identity = {id:crypto.randomUUID(), owner:crypto.randomUUID()};
+  localStorage.setItem(scope.identityKey, JSON.stringify(identity));
+  return identity;
+}
+
+async function forumRequest(scope, record) {
+  const response = await fetch(FORUM_API_URL, {
+    method: "POST",
+    cache: "no-store",
+    headers: {"Content-Type":"text/plain;charset=utf-8"},
+    body: JSON.stringify({...record, grupo:scope.grupo, codigo:scope.codigo}),
+    signal: AbortSignal.timeout(12000),
+    credentials: "omit"
+  });
+  if (!response.ok) throw new Error("servicio_no_disponible");
+  const result = await response.json();
+  if (!result?.ok) throw new Error(result?.error || "servicio_no_disponible");
+  return result;
+}
+
+function forumError(error) {
+  if (error.message === "codigo_invalido") return "La clave del grupo no es válida. Pide la clave vigente a tu facilitador.";
+  if (error.message === "propuesta_no_encontrada") return "La propuesta ya no está disponible en este grupo.";
+  if (error.message === "edicion_no_autorizada") return "Este navegador no tiene permiso para editar esa propuesta.";
+  return "El foro no respondió. Puedes volver a intentarlo.";
+}
+
+async function fetchGroupForumPosts() {
+  const scope = getForumScope();
+  const connection = document.getElementById("forum-connection");
+  const publish = document.getElementById("btn-publish-forum");
+  if (!sameForumScope(forumScope, scope)) {
+    forumPosts = [];
+    forumAuthorized = false;
+    forumReplies.clear();
+    forumScope = scope;
+    renderForumPosts(true);
+  }
+  publish.disabled = forumWriting || !forumAuthorized;
+  if (!FORUM_API_URL || !scope.codigo || !scope.nombre) {
+    connection.textContent = !FORUM_API_URL ? "El foro compartido está pendiente de activación."
+      : !scope.nombre ? "Completa tu registro para participar en el foro."
+      : "Introduce la clave de tu grupo para abrir el tablero compartido.";
     return;
   }
+  if (forumReading || forumWriting) return;
 
-  forumRequestPending = true;
+  forumReading = true;
+  const writeRevision = forumWriteRevision;
   try {
-    const res = await fetch(`${APPS_SCRIPT_URL}?grupo=${encodeURIComponent(grupo)}`, {cache:"no-store",signal:AbortSignal.timeout(10000)});
-    if (!res.ok) throw new Error("Foro no disponible");
-    const json = await res.json();
-    if (!Array.isArray(json?.posts)) throw new Error("Respuesta de foro no válida");
-    if (getActiveGroup() === grupo) {
-      const correoActual = (state.docente.correo || "").trim().toLowerCase();
-      const cloudPosts = json.posts
-        .filter(p => (p.grupo || "").trim() === grupo)
-        .map(p => ({
-          ...p,
-          isUser: correoActual !== "" && String(p.id || "").toLowerCase().includes(correoActual)
-        }));
-
-      const localPosts = state.forum.postsByGroup[grupo] || [];
-      const userLocalPost = localPosts.find(p => p.isUser);
-
-      for (const post of cloudPosts) {
-        const confirmed = post.comments || [];
-        const local = localPosts.find(entry => entry.id === post.id);
-        const pending = (local?.comments || []).filter(comment => comment.pending && !confirmed.some(remote =>
-          forumAuthor(remote).name === forumAuthor(comment).name && remote.texto === comment.texto));
-        post.comments = [...confirmed,...pending];
-      }
-      const acknowledged = userLocalPost && cloudPosts.some(post => post.id === userLocalPost.id && post.mensaje === userLocalPost.mensaje);
-      if (acknowledged) document.getElementById("forum-msg").textContent = "Propuesta confirmada en el tablero compartido.";
-      connection.textContent = "Tablero actualizado. Se vuelve a consultar cada 12 segundos mientras está abierto.";
-      let merged = cloudPosts;
-      if (userLocalPost && !acknowledged) {
-        merged = [userLocalPost, ...cloudPosts.filter(post => post.id !== userLocalPost.id)];
-      }
-      if (merged.length === 0) {
-        merged = DEFAULT_FORUM_POSTS_BY_GROUP[grupo] || [];
-      }
-
-      if (JSON.stringify(localPosts) !== JSON.stringify(merged)) {
-        state.forum.postsByGroup[grupo] = merged;
-        saveState();
-        if (!document.activeElement?.matches(".forum-reply-input")) renderForumPosts();
+    const result = await forumRequest(scope,{tipo:"foro_lista"});
+    if (!sameForumScope(scope, getForumScope()) || writeRevision !== forumWriteRevision) return;
+    if (!Array.isArray(result.posts)) throw new Error("respuesta_invalida");
+    const identity = forumIdentity(scope);
+    const posts = result.posts.map(post => ({...post,isUser:post.id === identity?.id}));
+    if (JSON.stringify(forumPosts) !== JSON.stringify(posts)) {
+      forumPosts = posts;
+      if (!document.activeElement?.matches(".forum-reply-input, .forum-reply-btn")) renderForumPosts();
+    }
+    forumAuthorized = true;
+    publish.disabled = forumWriting;
+    connection.textContent = "Tablero conectado. Se actualiza cada 12 segundos mientras lo tienes abierto.";
+  } catch (error) {
+    if (sameForumScope(scope, getForumScope())) {
+      connection.textContent = forumError(error);
+      if (error.message === "codigo_invalido") {
+        forumAuthorized = false;
+        publish.disabled = true;
+        forumPosts = [];
+        renderForumPosts(true);
       }
     }
-  } catch (err) {
-    connection.textContent = "El servicio compartido no está disponible. Se muestran los datos guardados en este navegador.";
   } finally {
-    forumRequestPending = false;
+    forumReading = false;
+    if (writeRevision !== forumWriteRevision || !sameForumScope(scope,getForumScope())) fetchGroupForumPosts();
   }
 }
 
@@ -409,10 +380,9 @@ function isModuleUnlocked(modId) {
   if (modId === "mod3") return r0 && r1 && r2;
   const r3 = isMatrixReady();
   if (modId === "mod4") return r0 && r1 && r2 && r3;
-  const r4 = !!state.forum.published;
-  if (modId === "mod5") return r0 && r1 && r2 && r3 && r4;
+  if (modId === "mod5") return r0 && r1 && r2 && r3;
   const r5 = Object.keys(state.quizSolved).length >= 5;
-  if (modId === "mod6") return r0 && r1 && r2 && r3 && r4 && r5;
+  if (modId === "mod6") return r0 && r1 && r2 && r3 && r5;
   return false;
 }
 
@@ -444,6 +414,7 @@ function switchModule(modId) {
       if (modId === "mod3") syncMatrixPreview();
       if (modId === "mod4") syncForumView();
       if (modId === "mod6") checkFinalCertification();
+      if (modId === "welcome" || modId === "mod6") updateCourseRouteAvatars();
       isTransitioning = false;
     }, 340);
   } else {
@@ -467,6 +438,46 @@ document.getElementById("btn-start-course").addEventListener("click", () => swit
 // ==================== MÓDULO 0 ====================
 const selectCarrera = document.getElementById("doc-carrera");
 const wrapOtraCarrera = document.getElementById("wrap-otra-carrera");
+const registrationFields = document.getElementById("registration-fields");
+const editRegistrationDialog = document.getElementById("registration-edit-dialog");
+const saveProfileButton = document.getElementById("btn-save-profile");
+const editProfileButton = document.getElementById("btn-edit-profile");
+const cancelProfileButton = document.getElementById("btn-cancel-profile");
+let editingRegistration = false;
+
+function updateRegistrationControls() {
+  const registered = !!state.docente.nombre;
+  registrationFields.disabled = registered && !editingRegistration;
+  saveProfileButton.classList.toggle("hidden",registrationFields.disabled);
+  editProfileButton.classList.toggle("hidden",!registrationFields.disabled);
+  cancelProfileButton.classList.toggle("hidden",!editingRegistration);
+  saveProfileButton.textContent = registered ? "Guardar cambios" : "Guardar perfil y comenzar Módulo 1 →";
+}
+
+function askToEditRegistration() {
+  if (!registrationFields.disabled || editRegistrationDialog.open) return;
+  editRegistrationDialog.returnValue = "";
+  editRegistrationDialog.showModal();
+}
+editProfileButton.addEventListener("click",askToEditRegistration);
+editRegistrationDialog.addEventListener("close",() => {
+  if (editRegistrationDialog.returnValue !== "editar") return;
+  editingRegistration = true;
+  updateRegistrationControls();
+  document.getElementById("doc-nombre").focus();
+});
+cancelProfileButton.addEventListener("click",() => {
+  editingRegistration = false;
+  selectedAvatar = state.docente.avatar ?? "";
+  loadDocenteForm();
+  renderRegistrationAvatars();
+  editProfileButton.focus();
+});
+document.getElementById("profile-edit-registration").addEventListener("click",() => {
+  document.getElementById("profile-menu").open = false;
+  switchModule("mod0");
+  askToEditRegistration();
+});
 
 selectCarrera.addEventListener("change", () => {
   if (selectCarrera.value === "Otra") {
@@ -482,22 +493,21 @@ function loadDocenteForm() {
 
   const grupoEl = document.getElementById("doc-grupo");
   grupoEl.value = state.docente.grupo || forcedGroupFromUrl || "";
-  if (forcedGroupFromUrl) {
-    grupoEl.disabled = true;
-    grupoEl.title = `Grupo asignado mediante enlace (${forcedGroupFromUrl})`;
-  }
+  grupoEl.disabled = !!forcedGroupFromUrl && !state.docente.nombre;
+  if (grupoEl.disabled) grupoEl.title = `Grupo asignado mediante enlace (${forcedGroupFromUrl})`;
+  else grupoEl.removeAttribute("title");
 
   document.getElementById("doc-carrera").value = state.docente.carrera || "";
   document.getElementById("doc-otra-carrera").value = state.docente.otraCarrera || "";
   document.getElementById("doc-cuerpo-academico").value = state.docente.cuerpoAcademico || "";
   document.getElementById("doc-asignatura").value = state.docente.asignatura || "";
-  if (state.docente.carrera === "Otra") {
-    wrapOtraCarrera.classList.remove("hidden");
-  }
+  wrapOtraCarrera.classList.toggle("hidden",state.docente.carrera !== "Otra");
   updateGroupBadgesUI();
+  updateRegistrationControls();
 }
 
-document.getElementById("btn-save-profile").addEventListener("click", () => {
+saveProfileButton.addEventListener("click", () => {
+  if (registrationFields.disabled) return;
   const errEl = document.getElementById("profile-error-msg");
   const nombre = document.getElementById("doc-nombre").value.trim();
   const correo = document.getElementById("doc-correo").value.trim();
@@ -516,15 +526,27 @@ document.getElementById("btn-save-profile").addEventListener("click", () => {
     return;
   }
 
+  const previousScope = getForumScope();
+  const saved = !!state.docente.nombre;
   errEl.textContent = "";
   state.docente = { nombre, correo, grupo, carrera, otraCarrera, cuerpoAcademico, asignatura, avatar:selectedAvatar };
+  const currentScope = getForumScope();
+  if (saved && previousScope.grupo === currentScope.grupo && previousScope.identityKey !== currentScope.identityKey) {
+    const ownership = localStorage.getItem(previousScope.identityKey);
+    if (ownership && !localStorage.getItem(currentScope.identityKey)) {
+      localStorage.setItem(currentScope.identityKey,ownership);
+    }
+  }
+  editingRegistration = false;
+  loadDocenteForm();
   refreshProfile();
   if (!state.matrix.cuerpoAcademico && cuerpoAcademico) {
     state.matrix.cuerpoAcademico = cuerpoAcademico;
   }
   saveState();
-  syncToGoogleSheet("registro_docente");
-  switchModule("mod1");
+  syncToGoogleSheet(saved ? "registro_actualizado" : "registro_docente");
+  if (saved) editProfileButton.focus();
+  else switchModule("mod1");
 });
 
 document.getElementById("btn-sync-cloud").addEventListener("click", () => {
@@ -890,6 +912,7 @@ function syncMatrixPreview() {
   const ready = pct === 100;
   document.getElementById("btn-download-matrix").disabled = !ready;
   const nextButton = document.getElementById("btn-to-mod4");
+  document.getElementById("btn-skip-forum").disabled = !ready;
   nextButton.disabled = !ready;
   nextButton.textContent = ready
     ? `Continuar al Foro (${getActiveGroup()}) →`
@@ -909,87 +932,121 @@ function initForumModule() {
   const pitchEl = document.getElementById("forum-pitch");
   const altAreaEl = document.getElementById("forum-alt-area");
   const filterEl = document.getElementById("forum-filter-area");
+  const team = document.getElementById("forum-team");
+  const names = document.getElementById("forum-team-names");
+  const teamField = document.getElementById("forum-team-field");
+  const syncTeam = () => {
+    const collaborative = team.value === "si";
+    teamField.hidden = !collaborative;
+    names.disabled = !collaborative;
+    names.required = collaborative;
+  };
+  names.value = state.forum.colaboradores || "";
+  team.value = names.value ? "si" : "no";
+  team.addEventListener("change",syncTeam);
+  syncTeam();
 
   goalEl.value = state.forum.goal || "Contacto con el área aliada elegida";
   pitchEl.value = state.forum.pitch || "";
   altAreaEl.value = state.forum.altArea || "";
 
-  document.getElementById("btn-publish-forum").addEventListener("click", () => {
+  const codeForm = document.getElementById("forum-access");
+  const codeInput = document.getElementById("forum-group-code");
+  const updateCode = () => { codeInput.value = getForumScope().codigo; };
+  updateCode();
+  codeForm.addEventListener("submit", event => {
+    event.preventDefault();
+    const scope = getForumScope();
+    const codigo = codeInput.value.trim();
+    if (codigo) sessionStorage.setItem(scope.codeKey,codigo);
+    else sessionStorage.removeItem(scope.codeKey);
+    fetchGroupForumPosts();
+  });
+  document.getElementById("forum-forget-code").addEventListener("click", () => {
+    sessionStorage.removeItem(getForumScope().codeKey);
+    updateCode();
+    fetchGroupForumPosts();
+  });
+  const publish = document.getElementById("btn-publish-forum");
+  publish.addEventListener("click", async () => {
+    if (forumWriting) return;
+    const scope = getForumScope();
     const msgEl = document.getElementById("forum-msg");
     const pitch = pitchEl.value.trim();
     const goal = goalEl.value;
     const altArea = altAreaEl.value;
-    const grupo = getActiveGroup();
 
     if (pitch.length < 15) {
-      msgEl.style.color = "#B91C1C";
-      msgEl.textContent = "Escribe una breve presentación de tu propuesta (mínimo 15 caracteres) para compartirla con tu grupo.";
+      msgEl.textContent = "Escribe al menos 15 caracteres para presentar tu propuesta.";
+      return;
+    }
+    if (!forumAuthorized || !scope.codigo || !scope.nombre) return;
+    const colaboradores = team.value === "si" ? names.value.trim() : "";
+    if (team.value === "si" && !colaboradores) {
+      msgEl.textContent = "Escribe los nombres de quienes colaboraron.";
+      names.focus();
       return;
     }
 
+    state.forum.colaboradores = colaboradores;
     state.forum.goal = goal;
     state.forum.pitch = pitch;
     state.forum.altArea = altArea;
-    state.forum.published = true;
+    saveState();
 
-    if (altArea) {
-      state.matrix.aliada = altArea.replace("Cambiar / Sumar: ", "");
-    }
-
-    const carreraDoc = state.docente.carrera === "Otra"
-      ? state.docente.otraCarrera
-      : state.docente.carrera;
-
-    const postId = `post-${grupo.replace(/\s+/g, "")}-${(state.docente.correo || state.docente.nombre || Date.now()).trim().toLowerCase()}`;
-    const existingList = state.forum.postsByGroup[grupo] || [];
-    const prevComments = (existingList.find(p => p.id === postId) || {}).comments || [];
-
-    const myPost = {
-      id: postId,
-      grupo: grupo,
-      autor: state.docente.nombre || "Docente Participante",
-      avatar: state.docente.avatar,
-      cuerpoAcademico: state.matrix.cuerpoAcademico || state.docente.cuerpoAcademico || "Cuerpo académico no especificado",
-      carrera: carreraDoc || "Programa educativo",
-      asignatura: state.docente.asignatura || "Asignatura",
-      aliada: state.matrix.aliada || "Por definir",
-      titulo: state.matrix.titulo || "Proyecto Integrador",
-      objetivo: goal,
-      mensaje: pitch,
-      fecha: `Publicado hoy · ${grupo}`,
-      isUser: true,
-      comments: prevComments
+    const identity = forumIdentity(scope, true);
+    const carreraDoc = state.docente.carrera === "Otra" ? state.docente.otraCarrera : state.docente.carrera;
+    const payload = {
+      tipo:"foro_post",
+      post_id:identity.id,
+      owner:identity.owner,
+      autor:scope.nombre,
+      avatar:state.docente.avatar ?? "",
+      cuerpo_academico:state.matrix.cuerpoAcademico || state.docente.cuerpoAcademico,
+      carrera:carreraDoc,
+      asignatura:state.docente.asignatura,
+      aliada:altArea || state.matrix.aliada || "Por definir",
+      titulo:state.matrix.titulo || "Proyecto Integrador",
+      objetivo:goal,
+      mensaje:pitch,
+      colaboradores,
+      matriz:matrixSnapshot()
     };
 
-    const otherPosts = existingList.filter(p => p.id !== postId);
-    state.forum.postsByGroup[grupo] = [myPost, ...otherPosts];
+    if (JSON.stringify(payload).length > 28000) {
+      msgEl.textContent = "La matriz es demasiado extensa para compartirla. Puedes descargarla completa desde el módulo 3 o acortar el texto y volver a publicar.";
+      return;
+    }
 
-    saveState();
-    syncToGoogleSheet("foro_propuesta_publicada");
-    sendForumRecordToCloud({
-      tipo: "foro_post",
-      grupo: grupo,
-      post_id: postId,
-      autor: myPost.autor + (validAvatar(myPost.avatar) ? ` [avatar:${myPost.avatar}]` : ""),
-      avatar: myPost.avatar,
-      cuerpo_academico: myPost.cuerpoAcademico,
-      carrera: myPost.carrera,
-      asignatura: myPost.asignatura,
-      aliada: myPost.aliada,
-      titulo: myPost.titulo,
-      objetivo: myPost.objetivo,
-      mensaje: myPost.mensaje
-    });
-
-    msgEl.style.color = "#15803D";
-    msgEl.textContent = "Propuesta guardada en este navegador. Pendiente de confirmación en el foro compartido.";
-    syncForumView();
+    forumWriting = true;
+    forumWriteRevision++;
+    publish.disabled = true;
+    msgEl.textContent = "Publicando en el foro…";
+    try {
+      await forumRequest(scope,payload);
+      if (!sameForumScope(scope,getForumScope())) return;
+      if (altArea) state.matrix.aliada = altArea;
+      state.forum.published = true;
+      saveState();
+      syncToGoogleSheet("foro_propuesta_publicada");
+      msgEl.textContent = "Tu propuesta está publicada en el tablero compartido.";
+    } catch (error) {
+      if (sameForumScope(scope,getForumScope())) msgEl.textContent = "Tu borrador sigue guardado aquí. " + forumError(error);
+    } finally {
+      forumWriting = false;
+      syncForumView();
+    }
   });
 
+  document.getElementById("forum-feed-list").addEventListener("focusout", event => {
+    if (event.target.matches(".forum-reply-input, .forum-reply-btn") &&
+        !event.relatedTarget?.matches(".forum-reply-input, .forum-reply-btn")) {
+      setTimeout(renderForumPosts,0);
+    }
+  });
   filterEl.addEventListener("change", renderForumPosts);
   setInterval(() => {
-    if (!document.hidden && document.getElementById("mod4").classList.contains("active")
-      && !Array.from(document.querySelectorAll(".forum-reply-input")).some(input => input.value)) fetchGroupForumPosts();
+    if (!document.hidden && document.getElementById("mod4").classList.contains("active")) fetchGroupForumPosts();
   }, 12000);
 
   const refreshBtn = document.getElementById("btn-refresh-forum");
@@ -1018,33 +1075,28 @@ function syncForumView() {
   document.getElementById("m4-group-chip").textContent = `Espacio exclusivo: ${grupo}`;
   document.getElementById("forum-group-inline").textContent = grupo;
   document.getElementById("forum-board-group-label").textContent = grupo;
+  const codeInput = document.getElementById("forum-group-code");
+  if (codeInput.dataset.group !== grupo) {
+    codeInput.dataset.group = grupo;
+    codeInput.value = getForumScope().codigo;
+  }
   document.getElementById("forum-prev-grupo").textContent = grupo;
   document.getElementById("forum-prev-titulo").textContent = state.matrix.titulo || "Sin título definido";
   document.getElementById("forum-prev-lider").textContent = `${carreraDoc || "—"} (${state.docente.asignatura || "—"})`;
   document.getElementById("forum-prev-aliada").textContent = state.matrix.aliada || "—";
 
-  const statusChip = document.getElementById("m4-forum-status");
-  const nextBtn = document.getElementById("btn-to-mod5");
-
-  if (state.forum.published) {
-    statusChip.textContent = `Estado: Propuesta registrada en ${grupo}`;
-    nextBtn.disabled = false;
-    nextBtn.textContent = "Continuar a la Auditoría Formativa →";
-  } else {
-    statusChip.textContent = "Estado: Propuesta pendiente de publicar";
-    nextBtn.disabled = true;
-  }
-
   renderForumPosts();
   fetchGroupForumPosts();
 }
 
-function renderForumPosts() {
+function renderForumPosts(force = false) {
   const container = document.getElementById("forum-feed-list");
   if (!container) return;
-  const grupo = getActiveGroup();
   const filter = document.getElementById("forum-filter-area").value;
-  const groupPosts = (state.forum.postsByGroup[grupo] || []).filter(p => (p.grupo || grupo) === grupo);
+  if (force !== true && (forumWriting || document.activeElement?.matches(".forum-reply-input, .forum-reply-btn"))) return;
+  const groupPosts = forumPosts;
+  document.getElementById("m4-forum-status").textContent = groupPosts.some(post => post.isUser)
+    ? "Tu propuesta está publicada" : "Participación opcional";
 
   const filtered = groupPosts.filter(p => {
     if (filter === "ALL") return true;
@@ -1052,7 +1104,7 @@ function renderForumPosts() {
   });
 
   if (filtered.length === 0) {
-    container.innerHTML = `<p class="small-text muted">No hay propuestas registradas en ${escapeHtml(grupo)} bajo el filtro "${escapeHtml(filter)}". Cambia el filtro o publica la tuya.</p>`;
+    container.innerHTML = `<p class="small-text muted">${filter === "ALL" ? "Todavía no hay propuestas para mostrar." : "Ninguna propuesta coincide con el filtro."}</p>`;
     return;
   }
 
@@ -1078,34 +1130,69 @@ function renderForumPosts() {
       </div>
       <p class="small-text" style="margin:6px 0;">${escapeHtml(post.mensaje)}</p>
       <div class="small-text" style="color:#1B396A; font-weight:600;">Área con la que busca articularse: ${escapeHtml(post.aliada)}</div>
+      ${post.colaboradores ? `<p class="small-text forum-team-note"><strong>Colaboraron</strong> ${escapeHtml(post.colaboradores)}</p>` : ""}
+      ${Array.isArray(post.matriz?.rows) ? '<button class="btn-ghost btn-sm forum-view-matrix" type="button">Visualizar matriz</button>' : ""}
       <div class="forum-comments">
         ${commentsHtml}
-        <div style="display:flex; gap:6px; margin-top:6px;">
-          <input type="text" class="forum-reply-input" aria-label="Escribir una sugerencia, un ajuste o un contacto para hacerlo llegar al participante" placeholder="Escribir una sugerencia, un ajuste o un contacto para hacerlo llegar al participante" style="flex:1; padding:6px 8px; font-size:0.84rem;" />
-          <button type="button" class="btn-secondary btn-sm forum-reply-btn">Responder</button>
-        </div>
+        <form style="display:flex; gap:6px; margin-top:6px;">
+          <input type="text" maxlength="1200" class="forum-reply-input" aria-label="Escribir una sugerencia, un ajuste o un contacto para hacerlo llegar al participante" placeholder="Escribir una sugerencia, un ajuste o un contacto para hacerlo llegar al participante" style="flex:1; padding:6px 8px; font-size:0.84rem;" />
+          <button type="submit" class="btn-secondary btn-sm forum-reply-btn">Responder</button>
+        </form>
+        <p class="small-text muted forum-reply-status" role="status"></p>
       </div>
     `;
 
+    div.querySelector(".forum-view-matrix")?.addEventListener("click",() => showForumMatrix(post));
     const replyBtn = div.querySelector(".forum-reply-btn");
     const replyInput = div.querySelector(".forum-reply-input");
-    replyBtn.addEventListener("click", () => {
+    const replyStatus = div.querySelector(".forum-reply-status");
+    const draft = forumReplies.get(post.id) || {texto:"", intento:null};
+    replyInput.value = draft.texto;
+    replyInput.addEventListener("input", () => {
+      draft.texto = replyInput.value;
+      if (!draft.texto) forumReplies.delete(post.id);
+      else forumReplies.set(post.id,draft);
+    });
+    div.querySelector("form").addEventListener("submit", async event => {
+      event.preventDefault();
       const txt = replyInput.value.trim();
-      if (!txt) return;
-      const authorName = `${state.docente.nombre || "Docente"} (${state.docente.carrera || "ITSAO"})`;
-      post.comments = post.comments || [];
-      post.comments.push({ autor: authorName, avatar: state.docente.avatar, texto: txt, pending: true });
-      saveState();
-      syncToGoogleSheet("foro_comentario");
-      sendForumRecordToCloud({
-        tipo: "foro_comment",
-        grupo: grupo,
-        post_id: post.id,
-        autor: authorName + (validAvatar(state.docente.avatar) ? ` [avatar:${state.docente.avatar}]` : ""),
-        avatar: state.docente.avatar,
-        mensaje: txt
-      });
-      renderForumPosts();
+      if (!txt || forumWriting) return;
+      const scope = getForumScope();
+      const avatar = state.docente.avatar ?? "";
+      if (!draft.intento || draft.intento.mensaje !== txt ||
+          draft.intento.autor !== scope.nombre || draft.intento.avatar !== avatar) {
+        draft.intento = {
+          tipo:"foro_comment",
+          post_id:post.id,
+          comment_id:crypto.randomUUID(),
+          autor:scope.nombre,
+          avatar,
+          mensaje:txt
+        };
+      }
+      forumReplies.set(post.id,draft);
+      forumWriting = true;
+      forumWriteRevision++;
+      replyBtn.disabled = true;
+      replyInput.readOnly = true;
+      replyStatus.textContent = "Enviando…";
+      try {
+        await forumRequest(scope,draft.intento);
+        if (!sameForumScope(scope,getForumScope())) return;
+        forumReplies.delete(post.id);
+        replyInput.value = "";
+        replyStatus.textContent = "Comentario publicado.";
+      } catch (error) {
+        if (sameForumScope(scope,getForumScope())) replyStatus.textContent = forumError(error);
+      } finally {
+        forumWriting = false;
+        replyBtn.disabled = false;
+        replyInput.readOnly = false;
+        if (!replyInput.value) {
+          if (document.activeElement === replyInput || document.activeElement === replyBtn) document.activeElement.blur();
+          fetchGroupForumPosts();
+        }
+      }
     });
 
     container.appendChild(div);
@@ -1157,21 +1244,31 @@ function avatarPicker(container, value, onChange) {
     onChange(avatar);
   };
 }
+function renderRegistrationAvatars() {
+  avatarPicker(document.getElementById("registration-avatars"),selectedAvatar,id => { selectedAvatar = id; });
+}
+
+function updateCourseRouteAvatars() {
+  for (const marker of document.querySelectorAll(".course-route-avatar")) {
+    marker.innerHTML = avatarMarkup(state.docente.avatar);
+  }
+}
+
 function refreshProfile() {
   const {nombre, avatar} = state.docente;
   document.getElementById("profile-menu").classList.toggle("hidden", !nombre);
   document.getElementById("profile-avatar").innerHTML = avatarMarkup(avatar);
   document.getElementById("profile-name").textContent = nombre || "";
   document.getElementById("profile-progress").textContent = "Avance del curso · " + document.getElementById("global-progress-text").textContent;
+  updateCourseRouteAvatars();
 }
 function initProfileTools() {
   selectedAvatar = validAvatar(state.docente.avatar) ? String(state.docente.avatar) : "";
-  const registration = document.getElementById("registration-avatars");
   const menu = document.getElementById("profile-menu");
   const popover = menu.querySelector(".profile-popover");
   const panel = document.getElementById("profile-dialog");
   const content = document.getElementById("profile-dialog-content");
-  const renderRegistration = () => avatarPicker(registration, selectedAvatar, id => { selectedAvatar = id; });
+  const renderRegistration = renderRegistrationAvatars;
   const openPanel = title => {
     menu.open = false;
     document.getElementById("profile-dialog-title").textContent = title;
@@ -1298,25 +1395,106 @@ function renderElementToPdf(sourceElement, pdfOptions) {
     });
 }
 
-function downloadMatrixPDF() {
+function matrixSnapshot() {
   syncMatrixPreview();
-  const source = document.getElementById("pdf-matrix-template");
-  const clone = source.cloneNode(true);
-  clone.style.width = "720px";
-  clone.style.background = "#FFFFFF";
-  clone.style.padding = "24px";
+  const preview = document.getElementById("pdf-matrix-template");
+  return {
+    version:1,
+    rows:[...preview.querySelectorAll(".pdf-table tr:not(.hidden)")].map(row => {
+      const [label,value] = row.cells;
+      return [label.textContent.trim(), value.textContent.trim()];
+    }),
+    recommendations:[...preview.querySelectorAll("#prev-recommendations li")]
+      .map(item => item.textContent.trim())
+  };
+}
 
-  renderElementToPdf(clone, {
-    margin: 10,
-    filename: `Matriz_Transversalidad_${getActiveGroup().replace(/\s+/g, "_")}.pdf`,
-    image: { type: "jpeg", quality: 0.98 },
-    html2canvas: { scale: 2, useCORS: true, scrollY: 0 },
-    jsPDF: { unit: "mm", format: "letter", orientation: "portrait" }
-  });
+function matrixDocument(snapshot) {
+  const source = document.getElementById("pdf-matrix-template").cloneNode(true);
+  source.removeAttribute("id");
+  source.querySelectorAll("[id]").forEach(element => element.removeAttribute("id"));
+  const table = source.querySelector(".pdf-table tbody");
+  table.replaceChildren();
+  for (const [label,value] of snapshot.rows) {
+    const row = table.insertRow();
+    const header = document.createElement("th");
+    header.scope = "row";
+    header.textContent = label;
+    row.appendChild(header);
+    row.insertCell().textContent = value;
+  }
+  const list = source.querySelector(".pdf-recs ul");
+  list.replaceChildren();
+  for (const text of snapshot.recommendations) {
+    const item = document.createElement("li");
+    item.textContent = text;
+    list.appendChild(item);
+  }
+  return source;
+}
+
+function matrixPdfOptions() {
+  return {
+    margin:10,
+    filename:"Matriz_Transversalidad.pdf",
+    image:{type:"jpeg",quality:0.95},
+    html2canvas:{scale:1.8,useCORS:true,scrollY:0},
+    jsPDF:{unit:"mm",format:"letter",orientation:"portrait"},
+    pagebreak:{mode:["css","legacy"],avoid:["tr",".pdf-head"]}
+  };
+}
+
+function downloadMatrixPDF() {
+  return renderElementToPdf(matrixDocument(matrixSnapshot()),matrixPdfOptions());
+}
+
+async function showForumMatrix(post) {
+  const dialog = document.getElementById("forum-matrix-dialog");
+  const container = document.getElementById("forum-matrix-content");
+  const status = document.getElementById("forum-matrix-status");
+  const download = document.getElementById("forum-matrix-download");
+  if (!Array.isArray(post.matriz?.rows)) return;
+
+  const preview = matrixDocument(post.matriz);
+  const readable = document.createElement("details");
+  const summary = document.createElement("summary");
+  summary.textContent = "Leer la matriz como texto";
+  readable.append(summary,preview);
+  container.replaceChildren(readable);
+  status.textContent = "Preparando PDF…";
+  download.hidden = true;
+  download.removeAttribute("href");
+  dialog.showModal();
+
+  // Keep the accessible HTML available if the browser cannot render its PDF viewer.
+  const cancel = new AbortController();
+  let url;
+  dialog.addEventListener("close",() => {
+    cancel.abort();
+    if (url) URL.revokeObjectURL(url);
+    container.replaceChildren();
+  },{once:true});
+
+  try {
+    const blob = await html2pdf().set(matrixPdfOptions()).from(preview.cloneNode(true)).toPdf().outputPdf("blob");
+    if (cancel.signal.aborted) return;
+    url = URL.createObjectURL(blob);
+    const frame = document.createElement("iframe");
+    frame.title = "Vista previa de la matriz en PDF";
+    frame.src = url;
+    container.prepend(frame);
+    download.href = url;
+    download.hidden = false;
+    status.textContent = "";
+  } catch {
+    if (cancel.signal.aborted) return;
+    status.textContent = "Puedes leer la matriz como texto. El PDF no se pudo preparar en este navegador.";
+    readable.open = true;
+  }
 }
 
 function downloadCertificatePDF() {
-  checkFinalCertification();
+  if (!checkFinalCertification()) return;
   const source = document.getElementById("pdf-cert-template");
 
   renderElementToPdf(source, {
@@ -1420,7 +1598,7 @@ function buildPersonalizedFeedback() {
       ${cuerpo ? `• <strong>Articulación con investigación:</strong> Al integrar el Cuerpo Académico <em>${escapeHtml(cuerpo)}</em>${hasRisk ? " y añadir tu matriz preventiva de riesgos" : ""}, tu propuesta cuenta con bases sólidas para trascender el semestre hacia producción académica aplicada.` : `• <strong>Proyección académica:</strong> Te sugerimos presentar esta matriz en tu próxima reunión de Academia para acordar cómo se evaluará el proyecto.`}
     </p>
     <p class="small-text" style="margin-bottom:0;">
-      • <strong>Criterio de implementación:</strong> En el Foro del <strong>${escapeHtml(grupo)}</strong> compartiste tu propuesta bajo el enfoque de <em>"${escapeHtml(state.forum.goal)}"</em> y alcanzaste <strong>${quizCount} de 6 aciertos (${Math.round((quizCount / 6) * 100)}%)</strong> en la Auditoría de Viabilidad, demostrando preparación integral para guiar a tus estudiantes desde la línea base inicial hasta el arraigo profesional regional.
+      • <strong>Criterio de implementación:</strong> ${state.forum.published ? `Compartiste tu propuesta en el foro del <strong>${escapeHtml(grupo)}</strong> y alcanzaste` : "Alcanzaste"} <strong>${quizCount} de 6 aciertos (${Math.round((quizCount / 6) * 100)}%)</strong> en la Auditoría de Viabilidad, demostrando preparación integral para guiar a tus estudiantes desde la línea base inicial hasta el arraigo profesional regional.
     </p>
   `;
 }
@@ -1430,19 +1608,21 @@ function checkFinalCertification() {
   const r1 = Object.values(state.nodeNotes).filter(t => (t || "").trim().length >= 40).length >= 3;
   const r2 = Object.keys(state.simSolvedCases).length >= 3;
   const r3 = isMatrixReady();
-  const r4 = !!state.forum.published;
   const r5 = Object.keys(state.quizSolved).length >= 5;
 
   toggleCheck("req-mod0", r0);
   toggleCheck("req-mod1", r1);
   toggleCheck("req-mod2", r2);
   toggleCheck("req-mod3", r3);
-  toggleCheck("req-mod4", r4);
   toggleCheck("req-mod5", r5);
 
   buildPersonalizedFeedback();
 
-  const allOk = r0 && r1 && r2 && r3 && r4 && r5;
+  const accredited = r0 && r1 && r2 && r3 && r5;
+  const surveyDone = surveyCompleted();
+  const allOk = accredited && surveyDone;
+  const certificateSection = document.getElementById("cert-gate-banner");
+  certificateSection.hidden = !surveyDone;
   const statusChip = document.getElementById("m6-status");
   const unlockedBox = document.getElementById("cert-unlocked-box");
 
@@ -1463,9 +1643,10 @@ function checkFinalCertification() {
     document.getElementById("cert-folio").textContent = `Folio: LAB-2026-${grupoDoc.replace(/\s+/g, "")}-${Math.abs(hashCode(state.docente.nombre)).toString().slice(0, 4)}`;
     document.getElementById("cert-fecha").textContent = `Emisión: ${new Date().toLocaleDateString("es-MX")}`;
   } else {
-    statusChip.textContent = "Estado: Actividades pendientes";
+    statusChip.textContent = accredited ? "Actividades acreditadas · Encuesta pendiente" : "Estado: Actividades pendientes";
     unlockedBox.classList.add("hidden");
   }
+  return allOk;
 }
 
 function hashCode(str) {
@@ -1629,12 +1810,9 @@ function updateGlobalProgress() {
     pct += 20;
     document.getElementById("nav-mod3").classList.add("done");
   }
-  if (state.forum.published) {
-    pct += 10;
-    document.getElementById("nav-mod4").classList.add("done");
-  }
+  document.getElementById("nav-mod4").classList.toggle("done",!!state.forum.published);
   if (Object.keys(state.quizSolved).length >= 5) {
-    pct += 15;
+    pct += 25;
     document.getElementById("nav-mod5").classList.add("done");
     document.getElementById("nav-mod6").classList.add("done");
   }
@@ -1655,8 +1833,122 @@ function updateGlobalProgress() {
   document.getElementById("global-progress-bar").style.width = `${pct}%`;
 }
 
+const COURSE_ROUTE = [
+  ["La plaza","Explora la plaza de Acatlán, conversa con sus personajes y documenta tres retos comunitarios que puedas abordar desde tu asignatura."],
+  ["Simulador","Prueba decisiones y observa cómo cambian la viabilidad técnica, el equilibrio social y la continuidad del proyecto."],
+  ["Matriz","Organiza el diagnóstico, la propuesta, los indicadores y la estrategia de arraigo en una matriz que puedes descargar en PDF."],
+  ["Foro","Comparte tu propuesta de manera opcional, revisa las matrices de tu grupo y deja comentarios que ayuden a mejorar los proyectos."],
+  ["Auditoría","Resuelve casos para revisar si las soluciones son apropiables, medibles y viables en el territorio."],
+  ["Cierre","Traslada el proyecto al aula con el puente pedagógico, una hoja de ruta y la caja de herramientas. Aquí encontrarás la encuesta y la constancia."]
+];
+
+function initCourseRoutes() {
+  for (const route of document.querySelectorAll("[data-course-route]")) {
+    const current = Number(route.dataset.courseRoute);
+    const steps = route.querySelector("ol");
+    const title = route.querySelector(".course-route-title");
+    const summary = route.querySelector(".course-route-summary");
+    const buttons = [];
+    function show(index) {
+      const [name, description] = COURSE_ROUTE[index];
+      title.textContent = name;
+      summary.textContent = description;
+      buttons.forEach((button,i) => button.setAttribute("aria-pressed",String(index === i)));
+    }
+    COURSE_ROUTE.forEach(([name],index) => {
+      const step = document.createElement("li");
+      const button = document.createElement("button");
+      button.type = "button";
+      button.innerHTML = `<span class="course-route-marker">${index + 1}</span><span>${name}</span>`;
+      if (index === current) {
+        button.setAttribute("aria-current","step");
+        const avatar = document.createElement("span");
+        avatar.className = "course-route-avatar";
+        avatar.innerHTML = avatarMarkup(state.docente.avatar);
+        button.prepend(avatar);
+      }
+      button.addEventListener("mouseenter",() => show(index));
+      button.addEventListener("focus",() => show(index));
+      button.addEventListener("click",() => show(index));
+      buttons.push(button);
+      step.appendChild(button);
+      steps.appendChild(step);
+    });
+    show(current);
+  }
+}
+
+function surveyCompleted() {
+  const survey = window.ITSAO_SURVEY;
+  return !!(survey?.version && Array.isArray(survey.questions) && survey.questions.length &&
+    state.satisfaction?.version === survey.version);
+}
+
+function initSatisfactionSurvey() {
+  const survey = window.ITSAO_SURVEY;
+  const dialog = document.getElementById("satisfaction-dialog");
+  const form = document.getElementById("satisfaction-form");
+  const status = document.getElementById("satisfaction-status");
+  const submit = document.getElementById("satisfaction-submit");
+  const open = document.getElementById("btn-open-satisfaction");
+  const questions = survey?.version && Array.isArray(survey.questions) && survey.submitUrl ? survey.questions : [];
+  open.addEventListener("click",() => dialog.showModal());
+  document.getElementById("satisfaction-close").addEventListener("click",() => dialog.close());
+  if (!questions.length) return;
+  form.querySelector(".survey-pending").hidden = true;
+  for (const question of questions) {
+    const label = document.createElement("label");
+    label.textContent = question.text;
+    const input = Array.isArray(question.options) ? document.createElement("select") : document.createElement("textarea");
+    input.name = question.id;
+    input.required = question.required !== false;
+    if (input.tagName === "SELECT") {
+      input.add(new Option("Selecciona tu respuesta",""));
+      for (const option of question.options) input.add(new Option(option,option));
+    } else {
+      input.maxLength = 1500;
+      input.rows = 3;
+    }
+    label.appendChild(input);
+    form.querySelector(".survey-questions").append(label);
+  }
+  submit.hidden = false;
+  if (surveyCompleted()) {
+    open.textContent = "Encuesta completada";
+    open.disabled = true;
+  }
+  form.addEventListener("submit",async event => {
+    event.preventDefault();
+    if (submit.disabled || surveyCompleted()) return;
+    submit.disabled = true;
+    status.textContent = "Enviando…";
+    try {
+      const response = await fetch(survey.submitUrl,{
+        method:"POST",
+        headers:{"Content-Type":"text/plain;charset=utf-8"},
+        body:JSON.stringify({version:survey.version,respuestas:Object.fromEntries(new FormData(form))}),
+        signal:AbortSignal.timeout(15000)
+      });
+      if (!response.ok || !(await response.json()).ok) throw new Error("encuesta_rechazada");
+      state.satisfaction = {version:survey.version};
+      saveState();
+      checkFinalCertification();
+      open.textContent = "Encuesta completada";
+      open.disabled = true;
+      dialog.close();
+      const certificate = document.querySelector("#cert-gate-banner summary");
+      certificate.focus();
+    } catch {
+      status.textContent = "Las respuestas siguen en el formulario. Intenta enviarlas de nuevo.";
+      submit.disabled = false;
+    }
+  });
+}
+
 loadDocenteForm();
 initProfileTools();
+initCourseRoutes();
+initSatisfactionSurvey();
 initPlazaModule();
 initSimulator();
 initMatrixModule();

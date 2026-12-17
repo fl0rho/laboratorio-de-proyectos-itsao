@@ -726,7 +726,7 @@ html.course-motion { scroll-behavior:auto!important; }
 html.course-motion *,html.course-motion *::before,html.course-motion *::after { animation-duration:.01ms!important; transition-duration:.01ms!important; scroll-behavior:auto!important; }
 .forum-post-author,.forum-comment-item { display:flex; align-items:center; gap:.6rem; }
 .forum-comment-item .avatar-art { transform:scale(.78); margin-inline-end:-.25rem; }
-.cierre-reflexion { border-inline-start:.28rem solid #217570; background:#f1f8f7; }
+.cierre-reflexion { border-inline-start:.28rem solid #217570; background:#f1f8f7; padding:.85rem 1rem; border-radius:.4rem; }
 .cierre-reflexion > p { margin-top:.65rem; max-width:75ch; }
 .puente-ejemplo { background:#f1f8f7; border:1px solid #cadee1; border-radius:8px; padding:1rem; margin-top:1.25rem; }
 .puente-ejemplo p { margin-top:.45rem; max-width:75ch; }
@@ -739,3 +739,138 @@ html.course-motion *,html.course-motion *::before,html.course-motion *::after { 
 .avatar-picker input { position:absolute; width:1px; height:1px; opacity:0; }
 .avatar-picker input:focus-visible + .avatar-art { outline:2px dashed #184972; outline-offset:4px; }
 .profile-menu:not([open]) .profile-popover { display:none; }
+
+[hidden] { display:none !important; }
+.welcome-journey { margin-top:1.5rem; }
+.course-intro-video {
+  display:block;
+  width:100%;
+  aspect-ratio:16 / 9;
+  background:var(--tecnm-azul-oscuro);
+  border-radius:.7rem;
+  margin-top:.85rem;
+}
+.course-video-credit { color:var(--text-muted); margin:.45rem 0 1.1rem; }
+.course-video-credit a { text-decoration:underline; }
+.course-route { min-width:0; }
+.course-route-steps {
+  display:grid;
+  grid-template-columns:repeat(6,minmax(0,1fr));
+  list-style:none;
+  padding-top:.9rem;
+  gap:.35rem;
+}
+.course-route-steps li { display:flex; min-width:0; }
+.course-route-steps button {
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:flex-end;
+  gap:.35rem;
+  width:100%;
+  min-width:0;
+  min-height:5.7rem;
+  padding:.36rem .15rem;
+  border:1px solid transparent;
+  color:var(--tecnm-azul);
+  border-radius:.6rem;
+  background:none;
+  font:inherit;
+  font-size:.83rem;
+  line-height:1.25;
+  font-weight:700;
+  cursor:pointer;
+}
+.course-route-steps button[aria-pressed="true"] { background:#edf4f8; border-color:#c0d5dd; }
+.course-route-steps button:focus-visible { outline:2px solid var(--tecnm-azul); outline-offset:2px; }
+.course-route-marker {
+  display:grid;
+  place-items:center;
+  width:1.65rem;
+  height:1.65rem;
+  border-radius:50%;
+  background:var(--tecnm-azul);
+  color:white;
+  line-height:1;
+}
+.course-route-steps button[aria-current="step"] .course-route-marker { background:var(--tecnm-guinda); }
+.course-route-avatar .avatar-art { width:1.85rem; height:1.85rem; border:2px solid white; box-shadow:0 0 0 1px #b8cdd4; }
+.course-route-description {
+  margin-top:.65rem;
+  background:#f4f8fa;
+  border-inline-start:3px solid #217570;
+  border-radius:.25rem;
+  padding:.65rem .85rem;
+  min-height:4.8rem;
+}
+.course-route-description p { margin-top:.2rem; }
+.course-route-title { color:var(--tecnm-azul); }
+
+.registration-fields { border:0; padding:0; margin:0; min-width:0; }
+.registration-fields:disabled label { cursor:default; }
+.registration-fields:disabled input, .registration-fields:disabled select { opacity:1; color:var(--text-main); background:#f3f6f8; }
+.registration-fields:disabled .avatar-options { display:none; }
+.registration-actions { margin-top:0; }
+.forum-view-matrix, .forum-team-note { margin-top:.65rem; }
+.forum-reply-input { min-width:0; }
+.forum-comments form { flex-wrap:wrap; }
+.forum-reply-input { flex-basis:12rem !important; }
+.course-dialog {
+  margin:auto;
+  width:min(36rem,calc(100% - 1.5rem));
+  max-height:calc(100dvh - 1.5rem);
+  overflow:auto;
+  padding:clamp(1rem,3vw,1.65rem);
+  border:1px solid #a6b9ca;
+  border-radius:1rem;
+  background:#fff;
+  color:var(--text-main);
+}
+.course-dialog::backdrop { background:#10283eaa; }
+.course-dialog button, .course-dialog a { font-size:.9rem; }
+.matrix-viewer { width:min(62rem,calc(100% - 1.5rem)); }
+.matrix-viewer iframe { display:block; width:100%; height:clamp(15rem,60dvh,45rem); margin:.75rem 0; border:1px solid var(--border); }
+.matrix-viewer details { margin-top:.75rem; }
+.matrix-viewer details summary { cursor:pointer; }
+.matrix-viewer .pdf-sheet { margin-top:.65rem; }
+.pdf-table th, .pdf-table td { overflow-wrap:anywhere; }
+.cierre-panel summary { cursor:pointer; padding-inline-end:.45rem; }
+.cierre-panel summary h3 { margin-top:.3rem; }
+.cierre-panel-body { padding-top:.85rem; }
+.audit-video .video-embed { max-width:780px; margin-inline:auto; }
+.quality-grid {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  list-style:none;
+  gap:.9rem;
+  margin-top:.9rem;
+}
+.quality-grid > li { padding:clamp(1rem,2.5vw,1.75rem); background:#eef5fa; border-top:4px solid #1b396a; border-radius:.6rem; }
+.quality-grid > li:nth-child(2) { background:#fbf0f3; border-top-color:#802434; }
+.quality-grid > li:nth-child(3) { background:#ecf8f0; border-top-color:#217570; }
+.quality-grid h4 { font-size:clamp(1rem,2vw,1.4rem); }
+.quality-grid p { margin-top:.35rem; }
+:where(.grid-2,.grid-3,.forum-grid,.matrix-layout,.welcome-grid,.thanks-visual-grid) > * { min-width:0; }
+:where(.hero-card,.welcome-card,.card,.thanks-banner) { overflow-wrap:anywhere; }
+
+@media (max-width:760px) {
+  .topbar-inner { padding:8px 12px; gap:7px; }
+  .stepper { max-width:100%; flex-wrap:nowrap; overflow-x:auto; scrollbar-width:thin; padding-bottom:3px; }
+  .step-btn { flex:none; }
+  .course-route-steps { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .course-route-steps button { min-height:4.25rem; }
+  .container { padding-inline:12px; margin-top:16px; }
+  .card, .welcome-card, .hero-card { padding:clamp(12px,4vw,22px); }
+  .quality-grid { grid-template-columns:1fr; }
+  .module-header, .module-footer { flex-wrap:wrap; }
+  .quality-review { padding:1rem; }
+  .welcome-photo { height:clamp(175px,52vw,360px); }
+}
+@media (max-width:420px) {
+  .registration-actions .btn-primary { white-space:normal; }
+  .course-dialog .btn-row > * { max-width:100%; }
+  .matrix-viewer .pdf-sheet { padding:.65rem; }
+  .badge-guinda,.badge-azul,.badge-verde { max-width:100%; white-space:normal; }
+  .forum-comment-item { align-items:flex-start; }
+}

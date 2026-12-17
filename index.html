@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=accesibilidad10" />
+  <link rel="stylesheet" href="styles.css?v=recorrido11" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <style>
@@ -186,7 +186,7 @@
             <strong id="profile-name"></strong><small id="profile-progress"></small>
             <button type="button" id="profile-settings">Configuración de accesibilidad</button>
             <button type="button" id="profile-change-avatar">Cambiar foto de perfil</button>
-            <button type="button" data-goto="mod0">Editar mi registro</button>
+            <button type="button" id="profile-edit-registration">Editar mis datos</button>
             <button type="button" id="profile-photo-credits">Créditos de las fotografías</button>
           </div>
         </details>
@@ -232,6 +232,22 @@
           </div>
         </div>
       </div>
+      <section class="card welcome-journey" aria-labelledby="intro-curso-title">
+        <h3 id="intro-curso-title">Tu punto de partida</h3>
+        <video class="course-intro-video" controls playsinline preload="metadata" poster="bienvenida-poster.webp" aria-label="Video introductorio al Laboratorio de Proyectos">
+          <source src="bienvenida-itsao.mp4" type="video/mp4">
+          <track src="bienvenida-itsao.vtt" kind="captions" srclang="es" label="Español">
+        </video>
+        <p class="small-text course-video-credit">Fotografías de AlejandroLinaresGarcia, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Montaje con recortes. <a href="https://commons.wikimedia.org/wiki/File:AcatlanPuebla001.jpg">Quiosco</a>, <a href="https://commons.wikimedia.org/wiki/File:AcatlanPuebla037.jpg">mercado</a>, <a href="https://commons.wikimedia.org/wiki/File:AcatlanPuebla002.jpg">centro</a> y <a href="https://commons.wikimedia.org/wiki/File:AcatlanPuebla003.jpg">parroquia</a>.</p>
+        <section class="course-route" data-course-route="0" aria-label="Ruta del curso">
+          <h3>Ruta del curso</h3>
+          <ol class="course-route-steps" role="list"></ol>
+          <div class="course-route-description" aria-live="polite">
+            <strong class="course-route-title"></strong>
+            <p class="course-route-summary"></p>
+          </div>
+        </section>
+      </section>
     </section>
 
     <!-- ==================== MÓDULO 0: ENCUADRE (REGISTRO) ==================== -->
@@ -251,6 +267,7 @@
         <h3>Registro del Docente Participante</h3>
         <p class="muted small-text mb-12">Tus datos y avances de cada módulo se guardan en tu navegador y se envían automáticamente a la hoja de registro cada vez que guardas una actividad.</p>
         <div id="form-docente" class="form-stack">
+          <fieldset id="registration-fields" class="form-stack registration-fields">
           <label>
             <span>Nombre completo del docente (como aparecerá en tu reconocimiento) *</span>
             <input type="text" id="doc-nombre" placeholder="Ej. Mtra. Laura Méndez Rosas" />
@@ -293,11 +310,15 @@
             <span>Asignatura(s) que imparte este semestre *</span>
             <input type="text" id="doc-asignatura" placeholder="Ej. Formulación y Evaluación de Proyectos" />
           </label>
-          <div class="form-actions">
+
             <fieldset class="avatar-fieldset"><legend>Elige tu foto de perfil</legend><div id="registration-avatars" class="avatar-picker"></div></fieldset>
+            </fieldset>
+          <div class="btn-row registration-actions">
+            <button type="button" id="btn-edit-profile" class="btn-secondary hidden">Editar mis datos</button>
+            <button type="button" id="btn-cancel-profile" class="btn-ghost hidden">Cancelar cambios</button>
             <button type="button" id="btn-save-profile" class="btn-primary w-100">Guardar perfil y comenzar Módulo 1 &rarr;</button>
           </div>
-          <div id="profile-error-msg" class="small-text" style="color:#B91C1C; font-weight:600;"></div>
+          <div id="profile-error-msg" role="status" class="small-text" style="color:#B91C1C; font-weight:600;"></div>
           <div id="sync-status-msg" class="small-text muted"></div>
         </div>
       </div>
@@ -776,7 +797,10 @@
 
       <div class="module-footer">
         <button type="button" class="btn-ghost" data-goto="mod2">&larr; Volver al Simulador</button>
-        <button type="button" class="btn-primary" id="btn-to-mod4" disabled>Completa la matriz para continuar al Foro &rarr;</button>
+        <div class="btn-row">
+          <button type="button" class="btn-ghost" data-goto="mod5" id="btn-skip-forum" disabled>Ir a la Auditoría Formativa</button>
+          <button type="button" class="btn-primary" id="btn-to-mod4" disabled>Completa la matriz para continuar al Foro &rarr;</button>
+        </div>
       </div>
     </section>
 
@@ -800,6 +824,16 @@
           Este tablero organiza las propuestas por grupo (<strong id="forum-group-inline">Grupo 1</strong>) para facilitar la conformación de equipos reales entre ustedes. Aquí puedes <strong>establecer contacto directo</strong> con docentes del área con la que deseas colaborar, recibir retroalimentación entre pares para <strong>mejorar tu idea</strong> o explorar alianzas con una <strong>carrera distinta</strong>.
         </p>
       </div>
+
+      <form id="forum-access" class="card form-stack mb-20">
+        <label><span>Clave del foro de tu grupo</span>
+          <input id="forum-group-code" type="password" maxlength="128" autocomplete="off" />
+        </label>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="submit" class="btn-secondary btn-sm">Abrir tablero</button>
+          <button type="button" id="forum-forget-code" class="btn-ghost btn-sm">Quitar clave de esta pestaña</button>
+        </div>
+      </form>
 
       <div class="forum-grid mb-20">
         <div class="card form-stack">
@@ -825,7 +859,7 @@
 
           <label>
             <span>Presentación de tu propuesta y mensaje para tu grupo *</span>
-            <textarea id="forum-pitch" rows="4" placeholder="Explica brevemente qué problema resuelves, qué perfil de docente o asignatura necesitas sumar y qué ajustes estás abierto a realizar..."></textarea>
+            <textarea id="forum-pitch" rows="4" maxlength="2400" placeholder="Explica brevemente qué problema resuelves, qué perfil de docente o asignatura necesitas sumar y qué ajustes estás abierto a realizar..."></textarea>
           </label>
 
           <label>
@@ -843,6 +877,17 @@
             </select>
           </label>
 
+          <label>
+            <span>¿Realizaron el proyecto entre varios participantes?</span>
+            <select id="forum-team">
+              <option value="no">No</option>
+              <option value="si">Sí</option>
+            </select>
+          </label>
+          <label id="forum-team-field" hidden>
+            <span>Nombres de quienes colaboraron</span>
+            <textarea id="forum-team-names" rows="2" maxlength="600" placeholder="Escribe los nombres de tus colaboradores" disabled></textarea>
+          </label>
           <button type="button" class="btn-primary w-100" id="btn-publish-forum">Publicar propuesta en mi Grupo &rarr;</button>
           <div id="forum-msg" role="status" class="small-text" style="font-weight:600;"></div>
         </div>
@@ -874,7 +919,7 @@
 
       <div class="module-footer">
         <button type="button" class="btn-ghost" data-goto="mod3">&larr; Volver a la Matriz</button>
-        <button type="button" class="btn-primary" id="btn-to-mod5" disabled>Publica tu propuesta en el foro para continuar &rarr;</button>
+        <button type="button" class="btn-primary" id="btn-to-mod5">Continuar a la Auditoría Formativa &rarr;</button>
       </div>
     </section>
 
@@ -905,35 +950,23 @@
         </div>
       </div>
 
-      <div class="grid-2 mb-20">
-        <div class="card">
+      <div class="card mb-20 audit-video">
           <span class="sub-tag">Video Incrustado</span>
           <h3>Tecnologías Cognitivas y Aprendizaje-Servicio</h3>
           <div class="video-embed mt-8">
             <iframe src="https://www.youtube.com/embed/wuvcYeoOynE" title="Aprendizaje-Servicio para Alto Impacto" allowfullscreen loading="lazy"></iframe>
           </div>
-        </div>
-        <div class="card">
-          <span class="sub-tag">Filtro de Calidad antes de salir a campo</span>
-          <h3>Criterios de Validación Ética y Técnica</h3>
-          <svg viewBox="0 0 440 130" class="responsive-svg mt-8" role="img" aria-label="Filtro de calidad de proyectos">
-            <rect x="5" y="15" width="130" height="90" rx="8" fill="#EFF6FF" stroke="#1B396A" stroke-width="1.5"/>
-            <text x="70" y="45" text-anchor="middle" font-weight="700" font-size="11" fill="#1B396A">¿Es apropiable?</text>
-            <text x="70" y="65" text-anchor="middle" font-size="10" fill="#334155">Costo y mantenimiento</text>
-            <text x="70" y="80" text-anchor="middle" font-size="10" fill="#334155">accesible en la región</text>
-
-            <rect x="155" y="15" width="130" height="90" rx="8" fill="#FEF2F4" stroke="#802434" stroke-width="1.5"/>
-            <text x="220" y="45" text-anchor="middle" font-weight="700" font-size="11" fill="#802434">¿Es transversal?</text>
-            <text x="220" y="65" text-anchor="middle" font-size="10" fill="#334155">Integra competencias</text>
-            <text x="220" y="80" text-anchor="middle" font-size="10" fill="#334155">técnicas y de gestión</text>
-
-            <rect x="305" y="15" width="130" height="90" rx="8" fill="#F0FDF4" stroke="#15803D" stroke-width="1.5"/>
-            <text x="370" y="45" text-anchor="middle" font-weight="700" font-size="11" fill="#15803D">¿Es medible?</text>
-            <text x="370" y="65" text-anchor="middle" font-size="10" fill="#334155">Línea base inicial y</text>
-            <text x="370" y="80" text-anchor="middle" font-size="10" fill="#334155">meta cuantitativa</text>
-          </svg>
-        </div>
       </div>
+
+      <section class="card quality-review mb-20" aria-labelledby="quality-title">
+        <span class="sub-tag">Filtro de Calidad antes de salir a campo</span>
+        <h3 id="quality-title">Criterios de Validación Ética y Técnica</h3>
+        <ul class="quality-grid" role="list">
+          <li><h4>¿Es apropiable?</h4><p>Costo y mantenimiento accesibles en la región.</p></li>
+          <li><h4>¿Es transversal?</h4><p>Integra competencias técnicas y de gestión.</p></li>
+          <li><h4>¿Es medible?</h4><p>Cuenta con línea base y una meta cuantitativa.</p></li>
+        </ul>
+      </section>
 
       <div id="quiz-container" class="quiz-stack"></div>
 
@@ -962,15 +995,28 @@
         <div class="status-chip" id="m6-status">Estado: Verificando requisitos...</div>
       </div>
 
-      <section class="card cierre-reflexion mb-20" aria-labelledby="cierre-reflexion-title">
-        <h3 id="cierre-reflexion-title">Del proyecto docente al compromiso de tus estudiantes</h3>
-        <p>En el laboratorio convertiste una necesidad de Acatlán en una propuesta de proyecto. Cuando la lleves a clase, tus estudiantes pueden aportar su propia lectura del problema y decidir qué rumbo darle al trabajo.</p>
-        <p><strong>¿Qué decisión del proyecto dejarías en manos de tus estudiantes?</strong> Anota una decisión concreta y piensa qué estarías dispuesto a cambiar si el grupo toma un camino distinto al que imaginaste.</p>
-      </section>
 
-      <section class="card mb-20" aria-labelledby="puente-pedagogico-title">
-        <span class="sub-tag">Parte 1 · El Puente Pedagógico</span>
-        <h3 id="puente-pedagogico-title">De la primera clase a un plan de trabajo</h3>
+      <div class="card mb-20">
+        <section class="course-route" data-course-route="5" aria-label="Lo que recorriste en el laboratorio">
+          <h3>Lo que recorriste en el laboratorio</h3>
+          <ol class="course-route-steps" role="list"></ol>
+          <div class="course-route-description" aria-live="polite">
+            <strong class="course-route-title"></strong>
+            <p class="course-route-summary"></p>
+          </div>
+        </section>
+      </div>
+      <details class="card cierre-panel mb-20">
+        <summary>
+          <span class="sub-tag">Parte 1 · El Puente Pedagógico</span>
+          <h3>De la primera clase a un plan de trabajo</h3>
+        </summary>
+        <div class="cierre-panel-body">
+          <section class="cierre-reflexion mb-16" aria-labelledby="cierre-reflexion-title">
+            <h3 id="cierre-reflexion-title">Del proyecto docente al compromiso de tus estudiantes</h3>
+            <p>En el laboratorio convertiste una necesidad de Acatlán en una propuesta de proyecto. Cuando la lleves a clase, tus estudiantes pueden aportar su propia lectura del problema y decidir qué rumbo darle al trabajo.</p>
+            <p><strong>¿Qué decisión del proyecto dejarías en manos de tus estudiantes?</strong> Anota una decisión concreta y piensa qué estarías dispuesto a cambiar si el grupo toma un camino distinto al que imaginaste.</p>
+          </section>
         <p class="small-text mb-12">Usa estas orientaciones para organizar las primeras sesiones y acordar con el grupo qué entregará y cómo se evaluará su trabajo.</p>
         <ol class="timeline-list" role="list">
           <li><strong>Presenta el reto con una evidencia local.</strong> Lleva a clase una fotografía, un dato o un testimonio compartido con permiso. Pide al grupo que identifique qué sabe del problema, qué está suponiendo y qué necesita averiguar.</li>
@@ -984,11 +1030,15 @@
           <h4>Ejemplo en el aula · Captación de lluvia</h4>
           <p>Plantea al grupo la pregunta «Si pudiéramos captar lluvia en la escuela, ¿qué necesidad del plantel atenderíamos primero?». Los equipos pueden conversar con el personal de mantenimiento y comparar dos lugares de captación. Su primer entregable puede ser un croquis con las observaciones que justifican su recomendación. Al compartirlo con mantenimiento, podrán acordar si conviene seguir con una prueba piloto.</p>
         </div>
-      </section>
+        </div>
+      </details>
 
-      <div class="card mb-20">
-        <span class="sub-tag">Parte 2 · Hoja de Ruta, Evaluación y Seguimiento</span>
-        <h3>Ruta de Implementación y Consolidación en Tres Temporalidades</h3>
+      <details class="card cierre-panel mb-20">
+        <summary>
+          <span class="sub-tag">Parte 2 · Hoja de Ruta, Evaluación y Seguimiento</span>
+          <h3>Ruta de Implementación y Consolidación en Tres Temporalidades</h3>
+        </summary>
+        <div class="cierre-panel-body">
         <p class="small-text muted mb-16">
           Planifica la evolución de tu proyecto desde el aula semestral hasta su consolidación institucional y comunitaria:
         </p>
@@ -1027,26 +1077,39 @@
             </ul>
           </div>
         </div>
-      </div>
+        </div>
+      </details>
 
-      <div class="card mb-20">
-        <span class="sub-tag">Parte 3 · Balance Formativo Individual</span>
-        <h3>Retroalimentación Personalizada de tu Desempeño en el Laboratorio</h3>
+      <details class="card cierre-panel mb-20">
+        <summary>
+          <span class="sub-tag">Parte 3 · Balance Formativo Individual</span>
+          <h3>Retroalimentación Personalizada de tu Desempeño en el Laboratorio</h3>
+        </summary>
+        <div class="cierre-panel-body">
         <div class="feedback-personal-box mt-12" id="personalized-final-feedback">
           <p class="small-text">Completa las actividades previas para generar tu retroalimentación personalizada.</p>
         </div>
-      </div>
+        </div>
+      </details>
 
-      <div class="card mb-20" id="cert-gate-banner">
-        <span class="sub-tag">Parte 4 · Acreditación y Descargas Oficiales</span>
-        <h3>Certificado de Participación y Plantillas Editables</h3>
-        <p class="small-text muted mb-12">Verifica el cumplimiento de los módulos para descargar tu constancia oficial y recursos de aula:</p>
+      <section class="card mb-20" aria-labelledby="survey-title">
+        <h3 id="survey-title">Encuesta de satisfacción</h3>
+        <p class="small-text mb-12">Comparte tu experiencia para habilitar la sección de la constancia.</p>
+        <button type="button" class="btn-primary" id="btn-open-satisfaction">Abrir encuesta</button>
+      </section>
+
+      <details class="card cierre-panel mb-20" id="cert-gate-banner" hidden>
+        <summary>
+          <span class="sub-tag">Parte 4 · Acreditación y Descargas Oficiales</span>
+          <h3>Certificado de Participación</h3>
+        </summary>
+        <div class="cierre-panel-body">
+        <p class="small-text muted mb-12">Revisa las actividades requeridas para descargar tu constancia.</p>
         <ul class="checklist" id="final-requirements-list">
           <li id="req-mod0">Módulo 0: Registro completo del docente participante (incluyendo grupo)</li>
           <li id="req-mod1">Módulo 1: Al menos 3 misiones documentadas en la plaza</li>
           <li id="req-mod2">Módulo 2: Los 3 escenarios del Simulador resueltos (&ge; 80%)</li>
           <li id="req-mod3">Módulo 3: Matriz de Transversalidad completada al 100%</li>
-          <li id="req-mod4">Módulo 4: Propuesta publicada en el Foro de tu Grupo</li>
           <li id="req-mod5">Módulo 5: Auditoría Formativa acreditada (mínimo 5/6 aciertos)</li>
         </ul>
 
@@ -1059,7 +1122,8 @@
             <button type="button" class="btn-secondary" id="btn-final-matrix-pdf">Descargar Matriz y Guía de Aplicación (.pdf)</button>
           </div>
         </div>
-      </div>
+        </div>
+      </details>
 
       <div class="card mb-20">
         <span class="sub-tag">Caja de Herramientas para el Aula (Microsoft Word)</span>
@@ -1155,6 +1219,40 @@
     </section>
   </main>
 
+<dialog id="forum-matrix-dialog" class="course-dialog matrix-viewer" aria-labelledby="forum-matrix-title">
+  <header><h2 id="forum-matrix-title">Matriz de la propuesta</h2></header>
+  <div id="forum-matrix-content"></div>
+  <p class="small-text" id="forum-matrix-status" role="status"></p>
+  <div class="btn-row">
+    <a class="btn-primary" id="forum-matrix-download" download="Matriz_Transversalidad.pdf" hidden>Descargar PDF</a>
+    <form method="dialog"><button class="btn-ghost" type="submit">Cerrar</button></form>
+  </div>
+</dialog>
+
+<dialog id="registration-edit-dialog" class="course-dialog" aria-labelledby="registration-edit-title">
+  <form method="dialog" class="form-stack">
+    <h2 id="registration-edit-title">¿Seguro que quieres editar tus datos?</h2>
+    <p>Cambiar tu correo o grupo puede afectar el seguimiento y guardado de las actividades que ya hiciste. ¿Quieres continuar?</p>
+    <div class="btn-row">
+      <button type="submit" class="btn-ghost" value="cancelar" autofocus>Cancelar</button>
+      <button type="submit" class="btn-primary" value="editar">Continuar y editar</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="satisfaction-dialog" class="course-dialog" aria-labelledby="satisfaction-dialog-title">
+  <form id="satisfaction-form" class="form-stack">
+    <h2 id="satisfaction-dialog-title">Encuesta de satisfacción</h2>
+    <p class="survey-pending">La encuesta todavía está en preparación. Cuando se publique, podrás responderla aquí y desbloquear la sección de la constancia.</p>
+    <div class="survey-questions form-stack"></div>
+    <p id="satisfaction-status" class="small-text" role="status"></p>
+    <div class="btn-row">
+      <button type="button" class="btn-ghost" id="satisfaction-close">Cerrar</button>
+      <button type="submit" class="btn-primary" id="satisfaction-submit" hidden>Enviar respuestas</button>
+    </div>
+  </form>
+</dialog>
+
 <template id="profile-accessibility-content">
   <fieldset class="profile-setting-group">
     <legend>Lectura</legend>
@@ -1186,6 +1284,7 @@
     <button type="submit" class="btn-primary">Listo</button>
   </form>
 </dialog>
-<script src="app.js?v=accesibilidad10"></script>
+<script src="foro-config.js?v=2"></script>
+<script src="app.js?v=recorrido11"></script>
 </body>
 </html>
